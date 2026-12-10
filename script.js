@@ -927,6 +927,70 @@ document.addEventListener('visibilitychange', refreshAutoplay);
     }
 })();
 
+/* ===== AUTHENTICITY CHECK MODAL (iframe to habanos.com) ===== */
+(function () {
+    const modal = document.getElementById('authenticity-modal');
+    if (!modal) return;
+    const closeBtn = modal.querySelector('.auth-modal-close');
+    const trigger = document.querySelector('[data-auth-check]');
+
+    function open() {
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('auth-modal-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        closeBtn.focus({ preventScroll: true });
+    }
+    function close() {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('auth-modal-open');
+        if (trigger) {
+            trigger.setAttribute('aria-expanded', 'false');
+            trigger.focus({ preventScroll: true });
+        }
+    }
+
+    trigger.addEventListener('click', open);
+    trigger.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            open();
+        }
+    });
+    closeBtn.addEventListener('click', close);
+    modal.querySelectorAll('[data-auth-close]').forEach(btn => btn.addEventListener('click', close));
+    document.addEventListener('keydown', event => {
+        if (!modal.classList.contains('open')) return;
+        if (event.key === 'Escape') { event.preventDefault(); close(); }
+        if (event.key === 'Tab') { event.preventDefault(); closeBtn.focus(); }
+    });
+    document.addEventListener('focusin', event => {
+        if (modal.classList.contains('open') && !modal.contains(event.target)) closeBtn.focus();
+    });
+})();
+
+/* ===== SCROLL-TO SECTION LINKS ===== */
+(function () {
+    document.querySelectorAll('[data-scroll-to]').forEach(card => {
+        card.addEventListener('click', () => {
+            const target = document.querySelector(card.dataset.scrollTo);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+        card.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                const target = document.querySelector(card.dataset.scrollTo);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        });
+    });
+})();
+
 /* ===== HERITAGE STORY MODAL ===== */
 /* Reuses the .exp-modal look & behaviour from the Experience modal, so the
    "Our Story" button opens a dialog identical in style. The heritage image

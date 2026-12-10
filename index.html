@@ -123,8 +123,8 @@
                 <a class="nav-link" href="#experience">THE EXPERIENCE</a>
                 <a class="nav-link" href="#locations">LOCATIONS</a>
                 <a class="nav-link" href="#about">ABOUT US</a>
-                <a class="nav-link" href="https://www.habanos.com/en/" target="_blank" rel="noopener noreferrer">
-                    <img src="habanos.svg" alt="Habanos" class="habanos-logo" width="32" height="32">
+                <a class="nav-link habanos-logo-link" href="https://www.habanos.com/en/" target="_blank" rel="noopener noreferrer">
+                    <img src="habanos.svg" alt="Habanos" class="habanos-logo" width="120">
                 </a>
             </div>
             <button id="menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" class="menu-button">
@@ -223,14 +223,14 @@
                     <p class="section-sub cream">A considered world of flavour, knowledge and unmistakable Cuban character.</p>
                 </div>
                 <div class="experience-grid">
-                    <article class="experience-card reveal" tabindex="0">
+                    <article class="experience-card reveal" tabindex="0" data-auth-check>
                         <div class="experience-img"><img src="https://ik.imagekit.io/ttdzqyoun/auth_new.png?updatedAt=1791982204300" width="600" height="600" decoding="async" alt="Authenticity guaranteed - genuine Habanos at La Casa del Habano UAE" loading="lazy"></div>
                         <div class="experience-body">
                             <h3 class="experience-title display">THE <br>AUTHENTICITY</h3>
                             <p class="experience-copy">Guaranteed in every seal, band,&nbsp;and&nbsp;box</p>
                         </div>
                     </article>
-                    <article class="experience-card reveal" tabindex="0">
+                    <article class="experience-card reveal" tabindex="0" data-scroll-to="#brands">
                         <div class="experience-img"><img src="https://ik.imagekit.io/ttdzqyoun/New%20Folder/premium%20cigars%202.jpg" width="600" height="600" decoding="async" alt="Premium hand-rolled Habanos resting in a cedar box" loading="lazy"></div>
                         <div class="experience-body">
                             <h3 class="experience-title display">THE <br>BRANDS</h3>
@@ -244,7 +244,7 @@
                             <p class="experience-copy">Premium Global Brands</p>
                         </div>
                     </article>
-                    <article class="experience-card reveal" tabindex="0">
+                    <article class="experience-card reveal" tabindex="0" data-scroll-to="#events">
                         <div class="experience-img"><img src="https://ik.imagekit.io/ttdzqyoun/events-img.jpg?updatedAt=1791865441953" width="600" height="600" decoding="async" alt="Corporate and private events at the Casa" loading="lazy"></div>
                         <div class="experience-body">
                             <h3 class="experience-title display">THE <br>EVENTS</h3>
@@ -271,6 +271,16 @@
                 </div>
             </div>
         </div>
+<!-- ===== AUTHENTICITY CHECK MODAL (full-window iframe to habanos.com) ===== -->
+        <div id="authenticity-modal" class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" aria-hidden="true">
+            <div class="auth-modal-backdrop" data-auth-close></div>
+            <div class="auth-modal-card" role="document">
+                <button type="button" class="auth-modal-close" data-auth-close aria-label="Close authenticity check">&times;</button>
+                <h2 id="auth-modal-title" class="auth-modal-title">Habanos Authenticity Check</h2>
+                <iframe src="https://www.habanos.com/en/authenticity-check/" class="auth-modal-iframe" title="Habanos Authenticity Check" loading="lazy"></iframe>
+            </div>
+        </div>
+
 <!-- ===== EVENTS ===== -->
         <section id="events" class="section section-gold">
             <div class="container">

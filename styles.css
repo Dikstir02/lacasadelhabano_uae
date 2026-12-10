@@ -380,12 +380,22 @@ select:focus-visible {
     padding: 4px 0;
 }
 
-.nav-link.habanos-logo,
+.nav-link.habanos-logo-link {
+    padding: 0;
+}
+
+.nav-link.habanos-logo-link::after {
+    display: none;
+}
+
 .habanos-logo {
-    width: 32px;
-    height: 32px;
-    display: inline-block;
+    width: 120px;
+    height: auto;
+    display: block;
     vertical-align: middle;
+    line-height: 0;
+    padding: 0;
+    margin: 0;
 }
 
 .nav-link::after {
@@ -1039,7 +1049,8 @@ select:focus-visible {
 }
 
 /* ===== EXPERIENCE DETAILS ===== */
-.experience-card[data-experience] { cursor: pointer; }
+.experience-card[data-experience],
+.experience-card[data-auth-check] { cursor: pointer; }
 .experience-card[data-experience]:focus-visible {
     outline: 3px solid var(--sand);
     outline-offset: 5px;
@@ -1166,6 +1177,93 @@ body.experience-modal-open { overflow: hidden; }
 .exp-modal-tagline { margin-top: 16px; font-size: 17px; line-height: 1.7; }
 .exp-modal-text h4 { margin-top: 24px; font-size: 17px; color: var(--sand); }
 .exp-modal-text p { margin-top: 8px; font-size: 15px; line-height: 1.8; }
+
+/* ===== AUTHENTICITY CHECK MODAL (full-window iframe) ===== */
+.auth-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 11000;
+    padding: 24px;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .3s ease, visibility .3s ease .3s;
+}
+.auth-modal.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity .3s ease, visibility .3s ease 0s;
+}
+.auth-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .85);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity .4s ease;
+}
+.auth-modal.open .auth-modal-backdrop {
+    opacity: 1;
+}
+.auth-modal-card {
+    position: relative;
+    width: min(95vw, 1400px);
+    height: min(90vh, 900px);
+    background: #211e1f;
+    border: 1px solid var(--sand);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .8);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-12px) scale(0.97);
+    transition: opacity .42s cubic-bezier(.2,.85,.2,1), transform .42s cubic-bezier(.2,.85,.2,1);
+}
+.auth-modal.open .auth-modal-card {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+.auth-modal-close {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    z-index: 3;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--sand);
+    border-radius: 50%;
+    background: #211e1f;
+    color: var(--cream);
+    font-size: 32px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease;
+    display: grid;
+    place-items: center;
+    padding: 0;
+}
+.auth-modal-close:hover { background: #98012d; color: #fff; }
+.auth-modal-close:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+.auth-modal-title {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    margin: 0;
+    font-size: clamp(20px, 3vw, 28px);
+    color: var(--cream);
+    z-index: 2;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+}
+.auth-modal-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+}
+body.auth-modal-open { overflow: hidden; }
 
 /* ===== HERITAGE STORY MODAL (long-form, mirrors .exp-modal) ===== */
 .story-content {
