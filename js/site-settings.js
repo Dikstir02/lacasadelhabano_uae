@@ -76,6 +76,12 @@ window.LCDH_SETTINGS = {
       "name": "member",
       "username": "mem",
       "password": "mem"
+    },
+    {
+      "id": "dexter-002",
+      "name": "Dexter",
+      "username": "dexter1",
+      "password": "Dex2026"
     }
   ]
 };
