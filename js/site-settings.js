@@ -57,5 +57,19 @@ window.LCDH_SETTINGS = {
       "whatsapp": "971558002731",
       "image": "https://images.pexels.com/photos/37268883/pexels-photo-37268883.jpeg"
     }
+  ],
+  "accounts": [
+    {
+      "id": "member-001",
+      "name": "Member 2026",
+      "username": "member2026",
+      "password": "Habanos2026!"
+    },
+    {
+      "id": "dexter-001",
+      "name": "Dexter",
+      "username": "dexter",
+      "password": "123"
+    }
   ]
 };
