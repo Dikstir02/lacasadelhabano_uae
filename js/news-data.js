@@ -2,7 +2,7 @@ window.LCDH_NEWS = [
   {
     "id": "news-1",
     "type": "local",
-    "category": "GLOBAL RELEASE",
+    "category": "NEW PRODUCT",
     "title": "Cohiba Behike 56 Limited Edition Arrives in UAE",
     "copy": "The most exclusive Habano in the world, now available at La Casa del Habano UAE. Limited to just 50 boxes.",
     "date": "15 DECEMBER 2026",
