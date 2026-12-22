@@ -88,6 +88,12 @@ window.LCDH_SETTINGS = {
       "name": "Zinnia",
       "username": "zinnia",
       "password": "zin2026"
+    },
+    {
+      "id": "eliza-001",
+      "name": "Eliza",
+      "username": "eliza",
+      "password": "eli2026"
     }
   ]
 };
