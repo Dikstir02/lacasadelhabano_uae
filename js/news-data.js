@@ -1,109 +1,5 @@
 window.LCDH_NEWS = [
   {
-    "id": "news-1",
-    "type": "global",
-    "category": "GLOBAL RELEASE",
-    "title": "Cohiba Behike 56 Limited Edition Arrives in UAE",
-    "copy": "The most exclusive Habano in the world, now available at La Casa del Habano UAE. Limited to just 50 boxes.",
-    "shortCopy": "The most exclusive Habano in the world, now available at La Casa del Habano UAE. Limited to just 50 boxes.",
-    "date": "15 DECEMBER 2026",
-    "image": "https://images.pexels.com/photos/33731258/pexels-photo-33731258.jpeg",
-    "isProductRelease": false
-  },
-  {
-    "id": "news-2",
-    "type": "global",
-    "category": "HABANOS FESTIVAL",
-    "title": "Festival del Habano 2026 Recap",
-    "copy": "Highlights from this year's Festival del Habano in Havana, including the Humidor auction and Gala Dinner.",
-    "date": "5 MARCH 2026",
-    "image": "https://images.pexels.com/photos/15161546/pexels-photo-15161546.jpeg",
-    "isProductRelease": false
-  },
-  {
-    "id": "news-3",
-    "type": "global",
-    "category": "NEW RELEASE",
-    "title": "Montecristo Línea 1935 Leyanda",
-    "copy": "The largest vitola in the Línea 1935 family, now rolling into our Dubai and Abu Dhabi lounges.",
-    "date": "10 JANUARY 2026",
-    "image": "https://ik.imagekit.io/ttdzqyoun/events/leyanda.jpg?updatedAt=1791883569114",
-    "isProductRelease": false
-  },
-  {
-    "id": "news-4",
-    "type": "global",
-    "category": "COLLABORATION",
-    "title": "La Casa del Habano x Daniel Boulud",
-    "copy": "An exclusive pairing dinner celebrating Cuban cigars with Michelin-starred cuisine at City Walk.",
-    "date": "2 FEBRUARY 2026",
-    "image": "https://ik.imagekit.io/ttdzqyoun/New%20Folder/lounge.jpg",
-    "isProductRelease": false
-  },
-  {
-    "id": "news-5",
-    "type": "global",
-    "category": "CULTURE",
-    "title": "The Art of the Torcedor",
-    "copy": "Meet the master rollers behind the world's finest Habanos, live from our Casa lounge.",
-    "date": "20 APRIL 2026",
-    "image": "https://images.pexels.com/photos/7662956/pexels-photo-7662956.jpeg",
-    "isProductRelease": false
-  },
-  {
-    "id": "news-6",
-    "type": "local",
-    "category": "NEW PRODUCT",
-    "title": "Cohiba Majestuosos 1966 - Dubai Exclusive",
-    "copy": "A limited-edition release available only at our City Walk location. Reserve your box today.",
-    "date": "18 DECEMBER 2026",
-    "image": "https://images.pexels.com/photos/37268883/pexels-photo-37268883.jpeg",
-    "isProductRelease": true,
-    "productName": "Cohiba Majestuosos 1966"
-  },
-  {
-    "id": "news-7",
-    "type": "local",
-    "category": "COLLECTION",
-    "title": "Ramón Allones Private Collection Launch",
-    "copy": "Exclusive to our Abu Dhabi Mall lounge. Limited boxes available with certificate of authenticity.",
-    "date": "12 DECEMBER 2026",
-    "image": "https://images.pexels.com/photos/10603649/pexels-photo-10603649.jpeg",
-    "isProductRelease": true,
-    "productName": "Ramón Allones Private Collection"
-  },
-  {
-    "id": "news-8",
-    "type": "local",
-    "category": "ITEM DROP",
-    "title": "H. Upmann Magnum 50 Restock",
-    "copy": "Back in stock at all locations after a complete sell-out. While supplies last.",
-    "date": "8 DECEMBER 2026",
-    "image": "https://ik.imagekit.io/ttdzqyoun/events/cohiba-ambar.jpg?updatedAt=1791882865312",
-    "isProductRelease": false
-  },
-  {
-    "id": "news-9",
-    "type": "local",
-    "category": "LOCAL EVENT",
-    "title": "Member Tasting Night - City Walk",
-    "copy": "An intimate evening for our members featuring vintage Habanos and aged rum pairings.",
-    "date": "3 DECEMBER 2026",
-    "image": "https://ik.imagekit.io/ttdzqyoun/events/blindtasting.jpg?updatedAt=1791882864345",
-    "isProductRelease": false
-  },
-  {
-    "id": "news-10",
-    "type": "local",
-    "category": "NEW PRODUCT",
-    "title": "Trinidad Fundadores Limited Release",
-    "copy": "Available exclusively at JBR lounge. Pre-orders open now for members only.",
-    "date": "1 DECEMBER 2026",
-    "image": "https://ik.imagekit.io/ttdzqyoun/events/genios.jpg?updatedAt=1791884908763",
-    "isProductRelease": true,
-    "productName": "Trinidad Fundadores Limited"
-  },
-  {
     "id": "news-001",
     "type": "global",
     "category": "GLOBAL NEWS",
@@ -112,6 +8,50 @@ window.LCDH_NEWS = [
     "shortCopy": "In Memory of José Castelar Cairo “Cueto” — A Legend of the Habano\nIt is with profound sadness that we mourn the passing of José Castelar…",
     "date": "09 DECEMBER 2026",
     "image": "https://ik.imagekit.io/ttdzqyoun/News/Ritratto-documentario-con-certificato_04_BN.jpg",
+    "isProductRelease": false
+  },
+  {
+    "id": "news-002",
+    "type": "global",
+    "category": "GLOBAL NEWS",
+    "title": "Bolívar Safari Makes History with Its African Premiere in Côte d’Ivoire",
+    "copy": "A landmark celebration in Abidjan introduces the first Habanos Regional Edition dedicated to the entire African continent.\n\nOn 21 November 2026, the city of Abidjan, Côte d’Ivoire, became the centre of an extraordinary celebration in the world of Cuban cigars. Hosted by Phoenicia T.A.A. (Cyprus) Ltd and Zino Abidjan, An African Premiere welcomed approximately 400 guests from around the world to the Palais des Congrès at Sofitel Abidjan Hotel Ivoire for the highly anticipated unveiling of the Bolívar Safari Regional Edition.\n\nThe event celebrated the heritage of Bolívar, a brand approaching its 125th anniversary, while marking a historic milestone: the introduction of the first Habanos Regional Edition created for the entire African continent.\n\nA Celebration of Cuban and African Heritage\n\nThe evening opened with a traditional Ivorian welcome, followed by a champagne reception where guests had the opportunity to enjoy several Bolívar vitolas, including Royal Coronas, Belicosos Finos, Gold Medal and the newly introduced Safari.\n\nThe celebration continued with an impressive programme of cultural performances, bringing together the artistic traditions of Côte d’Ivoire and Cuba. Through music, dance and storytelling, the evening reflected the shared spirit of friendship and community that lies at the heart of cigar culture.\n\nZino Abidjan Managing Director Kamal Daswani welcomed guests and highlighted the significance of hosting this international premiere in Côte d’Ivoire. He drew inspiration from the local tradition of gathering beneath the arbre à palabres, or palaver tree, where people come together to exchange stories, build relationships and strengthen friendships.\n\nThe programme also explored the history of Bolívar, founded in Havana in 1902. Phoenicia representatives shared the brand's evolution and its distinctive identity, tracing its heritage from its early cigar bands to its celebrated releases today.\n\nThe Unveiling of Bolívar Safari\n\nThe highlight of the evening was the official presentation of Bolívar Safari. Phoenicia Commercial Director Hicham Lotfi reflected on the idea behind the Regional Edition and acknowledged the craftsmanship of the Cuban tobacco growers and torcedores responsible for bringing the cigar to life.\nInspired by the strength and spirit of African wildlife, Bolívar Safari represents a natural extension of the brand's powerful character. Its unveiling was accompanied by a spectacular performance combining African and Cuban influences, choreographed by renowned Ivorian artist Georges Momboye.\n\nAs part of the evening's tribute to Cuba, the auction of Box No. 1 raised €23,000. Guests also participated in an exclusive raffle featuring an original artwork created live during the celebration by Abidjan-based artist FX.\n\nBolívar Safari Regional Edition\nInspired by the spirit of an African journey, Bolívar Safari introduces a new vitola to the brand: Torres (54 ring gauge × 110 mm). Its aromatic profile features notes of coffee, cocoa and wood, complementing the bold character associated with Bolívar.\n\nThe release also introduces several distinctive features, including the brand's first cigar with a pigtail cap and its first presentation in boxes of 12 cigars.\nLimited to 16,666 individually numbered boxes, the cigars are presented in varnished Semi Boîte Nature packaging, making this Regional Edition a notable addition to the Bolívar collection.\nCôte d’Ivoire will receive the release first, with distribution across the wider African continent scheduled to begin in January 2027.\n\nThe African Premiere was more than a product launch. It was a celebration of heritage, craftsmanship and cultural connection, bringing together aficionados from around the world through a shared appreciation of Bolívar and the art of the Habano.\n\nSource: Habanos S.A. – An African Premiere.",
+    "shortCopy": "A landmark celebration in Abidjan introduces the first Habanos Regional Edition dedicated to the entire African continent.\nOn 21 November…",
+    "date": "02 DECEMBER 2026",
+    "image": "https://ik.imagekit.io/ttdzqyoun/News/YDRAY-_LEX9761_HomeSlider_1500x700x72.jpg",
+    "isProductRelease": false
+  },
+  {
+    "id": "news-003",
+    "type": "global",
+    "category": "GLOBAL NEWS",
+    "title": "Habanos S.A. Pays Tribute to Dr. Adargelio Garrido de la Grana",
+    "copy": "Remembering a distinguished legal expert whose dedication helped protect the heritage and international recognition of Habanos.\n\nHabanos S.A. has announced with deep sadness the passing of Dr. Adargelio Garrido de la Grana, a respected specialist in industrial property and an important figure in safeguarding the Protected Appellation of Origin (P.A.O.) of Habanos and its brands.\n\nBorn in Cárdenas, Matanzas, Cuba, in 1958, Dr. Garrido de la Grana graduated in Law and earned a doctorate in Legal Sciences from the University of Havana. He began his career with Cubatabaco in 1987 as a legal advisor, later becoming its Legal Director.\nFollowing the establishment of Corporación Habanos, S.A. in 1994, he led the company's legal department until 2011. During this period, he also served on the Management Board and as Secretary of both the Board and the General Meeting of Shareholders, contributing his extensive legal expertise to the company's development and international operations.\n\nBeyond his work within the organisation, he provided legal guidance to Habanos distributors worldwide, helping navigate different legal frameworks and offering solutions to complex challenges. His contribution also extended to academia, where he shared his knowledge of industrial property through lectures and master classes at the University of Havana and the Catholic University of Valencia San Vicente Mártir.\n\nHis legacy remains closely connected to the protection of all Habanos brands, particularly Cohiba. Beginning in 1997, he played a leading role in gathering the evidence and documentation necessary to safeguard the brand's legal identity.\n\nHe also authored several notable publications, including Lo llamaremos Cohiba: Leyenda de un placer, its sequel Lo llamaremos Cohiba 2, and El origen de los grandes, a work dedicated to the Protected Appellation of Origin of Habanos.\n\nDr. Adargelio Garrido de la Grana leaves behind a lasting contribution to the history, identity and protection of Cuban cigars. His dedication and expertise will remain an important part of the Habanos legacy.\nHabanos S.A. extends its heartfelt condolences to his family, friends and colleagues during this difficult time.\nSource: Habanos S.A. – Message of Sympathy.",
+    "shortCopy": "Remembering a distinguished legal expert whose dedication helped protect the heritage and international recognition of Habanos.\nHabanos S.A.",
+    "date": "25 NOVEMBER 2026",
+    "image": "https://ik.imagekit.io/ttdzqyoun/News/Adargelio.jpg",
+    "isProductRelease": false
+  },
+  {
+    "id": "news-004",
+    "type": "global",
+    "category": "GLOBAL NEWS",
+    "title": "Quai D’Orsay Concordia Edición Limitada 2026 Makes Its Global Debut in Madrid",
+    "copy": "More than 400 guests gathered at the iconic Las Ventas bullring for the international unveiling of Quai D’Orsay’s second Limited Edition release.\n\nOn 24 October 2026, Habanos, S.A. presented the highly anticipated Quai D’Orsay Concordia Edición Limitada 2026 during an exclusive celebration in Madrid, Spain. Held at the historic Las Ventas bullring, the event, titled La Nuit D’Orsay, brought together more than 400 guests for an evening inspired by the elegance and cultural spirit of the Parisian Belle Époque.\n\nThe launch marks an important milestone for Quai D’Orsay, a Cuban cigar brand established in 1974 and recognised for its close connection to French culture, refinement and sophistication. Concordia represents the second Limited Edition in the brand's history, following the release of the Senadores Edición Limitada in 2019.\n\nA New Expression of Quai D’Orsay\n\nNamed after Place de la Concorde in Paris, the Concordia pays tribute to the brand's French heritage. Its introduction brings an entirely new vitola to the Quai D’Orsay portfolio, offering a distinctive format while preserving the brand's characteristic elegance and balanced flavour profile.\nKnown by its factory name Preciosos, the cigar measures 50 ring gauge by 145 mm in length. It is entirely handmade with long filler tobacco from Cuba's renowned Vuelta Abajo region in Pinar del Río.\n\nIn keeping with the Edición Limitada tradition, the wrapper, binder and filler leaves undergo a minimum of two years of additional ageing. The wrapper also receives an extended fermentation process, resulting in a darker colour and distinctive oily texture, setting it apart from the lighter appearance traditionally associated with the brand.\n\nDespite its richer appearance, Concordia maintains the mild strength and refined character for which Quai D’Orsay is known.\nEach cigar features the traditional Quai D’Orsay band, complemented by an exclusive 2026 Limited Edition band and an additional foot band. The release is presented in specially designed boxes containing 20 cigars.\n\nAn Evening Inspired by French Elegance\nThe international unveiling transformed Las Ventas into an immersive celebration of French heritage and the art of the Habano. Guests experienced an evening combining gastronomy, music and premium spirits, with carefully selected pairings accompanying the celebration.\n\nThe programme featured French-inspired culinary creations, champagne, caviar and an extensive selection of fine beverages. Musical performances added to the atmosphere, beginning with jazz before welcoming Spanish singer Soraya Arnelas, whose repertoire paid tribute to the musical eras spanning the brand's history.\n\nThe evening celebrated not only the arrival of a new cigar but also Quai D’Orsay's enduring identity and its connection to French elegance.\n\nQuai D’Orsay Concordia Edición Limitada 2026\n\nThe Concordia delivers an elegant tasting experience, opening with delicate impressions of cedar and toasted hazelnut, followed by subtle cocoa and floral nuances.\n\nIts progression reveals creamy smoke, gentle sweetness and notes of nuts, gradually developing into woody and citrus accents. The final third introduces hints of leather and dark chocolate, creating a refined finish.\n\nProduct Specifications:\n•\tBrand: Quai D’Orsay\n•\tRelease: Edición Limitada 2026\n•\tFactory Name: Preciosos\n•\tDimensions: 50 × 145 mm\n•\tStrength: Light\n•\tFormat: Parejo\n•\tConstruction: Totally Handmade with Long Filler\n•\tOrigin: Vuelta Abajo, Pinar del Río, Cuba\n•\tAgeing: Minimum two years of additional ageing\n•\tPresentation: Special box of 20 cigars\n\nWith its distinctive vitola, carefully aged tobaccos and refined character, the Quai D’Orsay Concordia Edición Limitada 2026 represents a significant new chapter in the brand's history, bringing together Cuban craftsmanship and the timeless elegance of French inspiration.\n\nSource: Habanos, S.A. – Quai D’Orsay Concordia Edición Limitada 2026",
+    "shortCopy": "More than 400 guests gathered at the iconic Las Ventas bullring for the international unveiling of Quai D’Orsay’s second Limited Edition release.\nOn 24 October 2026, Habanos, S.A.",
+    "date": "27 OCTOBER 2026",
+    "image": "https://ik.imagekit.io/ttdzqyoun/News/YDRAY-_66A1024_1500x700x72.jpg",
+    "isProductRelease": false
+  },
+  {
+    "id": "news-005",
+    "type": "global",
+    "category": "GLOBAL NEWS",
+    "title": "Habanos S.A. Appoints Rubén Tomás Pradas as New Quality Director",
+    "copy": "Bringing more than two decades of international experience in operations, finance and supply chain management to the company.\nCorporación Habanos, S.A. has announced the appointment of Rubén Tomás Pradas as its new Quality Director, strengthening its leadership team with an experienced professional whose career spans more than 20 years across international markets, particularly within the tobacco industry.\nPradas holds a degree in Business Administration and Management, as well as a Master's degree in Integrated Logistics. Throughout his career, he has developed extensive expertise in financial management, operational processes and supply chain strategy, holding several senior executive positions.\nHis professional journey in the tobacco sector began in 2009, when he joined Altadis–Imperial Tobacco Group. During his time with the organisation, he took on various responsibilities related to operations and supply chain management.\nBetween 2017 and 2020, he served as Vice President of Finance at Internacional Cubana de Tabacos (ICT). He subsequently joined the manufacturing division of the Tabacalera Group as Finance and Supply Chain Director, further expanding his experience in the industry.\nIn 2026, Pradas joined Habanos, S.A., bringing valuable international experience and strategic insight to the organisation.\nHis appointment reflects the company's continued commitment to strengthening its operations and maintaining the quality standards associated with Habanos worldwide.\nHabanos, S.A. welcomes Rubén Tomás Pradas to his new position and wishes him every success in this next chapter of his professional career.\nSource: Habanos S.A. – Appointment.",
+    "shortCopy": "Bringing more than two decades of international experience in operations, finance and supply chain management to the company.\nCorporación Habanos, S.A.",
+    "date": "21 OCTOBER 2026",
+    "image": "https://ik.imagekit.io/ttdzqyoun/News/1500x750x72_Dtor-de-calidad-horizontal-2-002.jpg",
     "isProductRelease": false
   }
 ];
