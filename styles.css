@@ -4086,7 +4086,7 @@ body.coming-soon-open .whatsapp-chatbot { display: none !important; }
     min-width: unset;
     height: auto;
     max-height: 400px;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: var(--radius-sm);
     flex-shrink: 0;
     margin: 0;
