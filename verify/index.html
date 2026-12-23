@@ -147,7 +147,6 @@
                 detailsEl.textContent =
                     'Member: ' + escapeHtml(match.member || '—') + ' · ' +
                     'Product: ' + escapeHtml(match.product || '—') + ' · ' +
-                    'Member Code: ' + escapeHtml(match.memberCode || '—') + ' · ' +
                     'Time: ' + new Date(match.time).toLocaleString();
                 resultEl.classList.remove('hidden');
                 resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
