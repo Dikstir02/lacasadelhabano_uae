@@ -166,8 +166,8 @@ select:focus-visible {
 
 /* Reveal-on-scroll */
 .reveal {
-    opacity: 0;
-    transform: translateY(26px);
+    opacity: 1;
+    transform: none;
     transition: opacity .7s ease, transform .7s ease;
 }
 
@@ -503,10 +503,11 @@ select:focus-visible {
 }
 
 .mobile-nav a {
-    /* Smaller labels suit the 40% column; still scales with the viewport so
-       the longest label ("The Experience") stays on one line where it can. */
-    font-size: clamp(15px, 4vw, 20px);
-    font-weight: 500;
+    /* Match desktop nav font styling */
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
     line-height: 1.3;
     color: var(--cream);
     text-decoration: none;
@@ -1196,6 +1197,12 @@ body.experience-modal-open { overflow: hidden; }
     visibility: visible;
     pointer-events: auto;
     transition: opacity .3s ease, visibility .3s ease 0s;
+}
+.auth-modal.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity .3s ease, visibility 0s;
 }
 .auth-modal-backdrop {
     position: absolute;
@@ -2197,7 +2204,6 @@ button.loc-inline-btn {
 }
 
 /* Leaflet map theming to match the site */
-}
 
 /* Leaflet map theming to match the site */
 .locations-map.leaflet-container {
@@ -2673,7 +2679,7 @@ button.loc-inline-btn {
     position: fixed;
     right: 24px;
     bottom: 96px;
-    z-index: 60;
+    z-index: 12000;
     display: flex;
     flex-direction: column;
     width: min(370px, calc(100vw - 32px));
@@ -3673,5 +3679,597 @@ body.coming-soon-open .whatsapp-chatbot { display: none !important; }
     .whatsapp-chatbot {
         right: 12px;
         left: 12px;
+    }
+}
+
+/* =========================================================
+   NEWS SECTION
+   ========================================================= */
+.section-news {
+    padding: 40px 0 90px;
+    background: var(--navy);
+}
+
+/* News Type Switch */
+.news-switch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0 48px;
+    flex-wrap: wrap;
+}
+
+.news-tabs {
+    display: flex;
+    gap: 10px;
+}
+
+.news-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 24px;
+    border-radius: 999px;
+    border: 1px solid rgba(254, 231, 198, .45);
+    background: transparent;
+    color: var(--cream);
+    font-family: "DM Sans", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, filter .2s ease;
+    appearance: none;
+}
+
+.news-tab:hover {
+    background: rgba(254, 231, 198, .12);
+    border-color: rgba(167, 153, 110, .8);
+}
+
+.news-tab.active {
+    background: linear-gradient(135deg, #98012d 0%, #2a0207 55%, #000000 100%);
+    border-color: rgba(254, 231, 198, .5);
+    color: var(--cream);
+}
+
+.news-tab.active:hover {
+    background: linear-gradient(135deg, #98012d 0%, #2a0207 55%, #000000 100%);
+    border-color: rgba(254, 231, 198, .7);
+}
+
+.news-tab-sub {
+    display: none;
+    margin-top: 20px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--cream);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.news-tab-sub.active {
+    display: block;
+}
+
+/* Single News Column List */
+.news-single-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.news-count {
+    font-size: 15px;
+    color: var(--gold);
+    margin: 24px 0 0;
+    font-weight: 500;
+    text-align: center;
+}
+
+.news-article {
+    position: relative;
+    border: 1px solid transparent; /* gradient ring painted by ::before */
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    contain: layout paint;
+    content-visibility: auto;
+    display: flex;
+    flex-direction: row;
+    gap: 0;
+    min-height: 260px;
+}
+
+.news-article::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: linear-gradient(135deg, #d6b46c 0%, #9a7a35 100%);
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.news-image-wrapper {
+    width: 30%;
+    min-width: 0;
+    flex: 0 0 auto;
+    align-self: stretch;
+    overflow: hidden;
+    position: relative;
+    contain: paint layout style;
+    content-visibility: auto;
+}
+
+.news-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+    transform: translateZ(0);
+}
+
+.news-body {
+    width: 70%;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 1;
+}
+
+.news-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+.news-badge-normal {
+    color: var(--gold);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.news-badge-product {
+    color: #ffd166;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(255, 209, 102, 0.1);
+}
+
+.news-title {
+    font-family: "Playfair Display", serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--cream);
+    margin: 0;
+    line-height: 1.3;
+}
+
+.news-date {
+    font-size: 12px;
+    color: var(--gold-tint);
+    margin: 0;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.news-copy {
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.75);
+    line-height: 1.5;
+    margin: 0;
+    flex: 0 1 auto;
+    white-space: pre-wrap;
+}
+
+.news-release-notice {
+    font-size: 12px;
+    color: #ffd166;
+    font-weight: 600;
+    margin: 4px 0 0;
+    letter-spacing: 0.3px;
+}
+
+.news-product-btn {
+    margin-top: 10px;
+    align-self: flex-start;
+    font-size: 13px;
+    padding: 8px 16px;
+    border: 1px solid var(--gold-outline);
+    color: var(--gold);
+    background: transparent;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.news-product-btn:hover {
+    background: var(--gold);
+    color: var(--brand-black);
+    border-color: var(--gold);
+}
+
+/* =========================================================
+   PRODUCT ACCESS MODAL (reuses .auth-modal structure)
+   Mirrors the admin panel login form styling
+   ========================================================= */
+#product-access-modal .auth-modal-card {
+    width: min(90vw, 360px);
+    height: auto;
+    max-height: min(80vh, 520px);
+    overflow-y: auto;
+    padding: 24px 24px;
+}
+
+#product-access-modal .auth-modal-title {
+    position: static;
+    top: auto;
+    left: auto;
+    margin: 0 0 8px;
+    font-size: clamp(20px, 3vw, 24px);
+    text-align: center;
+}
+
+#product-access-modal .auth-modal-copy {
+    margin: 0 0 20px;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+    opacity: .85;
+}
+
+/* =========================================================
+   HABANOS CONFIRM MODAL - small compact confirmation
+   before redirecting to habanos.com
+   ========================================================= */
+#habanos-confirm-modal .auth-modal-card {
+    width: min(90vw, 300px);
+    height: auto;
+    max-height: min(80vh, 400px);
+    overflow-y: auto;
+    padding: 32px 24px;
+    text-align: center;
+}
+
+#habanos-confirm-modal .auth-modal-title {
+    margin: 0 0 12px;
+    font-size: clamp(18px, 4vw, 20px);
+    text-align: center;
+}
+
+#habanos-confirm-modal .auth-modal-copy {
+    margin: 0 0 24px;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+    opacity: .85;
+}
+
+#habanos-confirm-modal .form-actions {
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+/* News details modal card - scrollable when content is long */
+#news-details-modal .auth-modal-card {
+    overflow-y: auto;
+}
+
+.auth-modal-card .auth-modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    opacity: .75;
+    margin: 0 0 6px;
+    color: var(--cream);
+}
+
+.form-field input {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    background: rgba(46, 1, 9, .55);
+    border: 1px solid rgba(167, 153, 110, .18);
+    border-radius: var(--radius-sm);
+    color: var(--cream);
+    outline: none;
+    transition: border-color .2s ease;
+}
+
+.form-field input::placeholder {
+    color: rgba(167, 153, 110, .5);
+}
+
+.form-field input:focus {
+    border-color: var(--gold);
+}
+
+.auth-modal-error {
+    font-size: 12px;
+    color: #e5bfca;
+    margin: 0;
+    height: 16px;
+    min-height: 16px;
+    text-align: center;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+/* Button styles mirrored from the admin panel login form */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    padding: 10px 18px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform .15s ease, background .2s ease, border-color .2s ease;
+}
+
+.btn:hover { transform: translateY(-1px); }
+
+.btn-primary {
+    background: var(--cream);
+    color: var(--brand-red);
+}
+
+.btn-ghost {
+    background: none;
+    border-color: rgba(167, 153, 110, .18);
+    color: var(--cream);
+}
+
+.btn-ghost:hover { border-color: var(--gold); }
+
+.btn-small { padding: 6px 12px; font-size: 11px; }
+
+/* =========================================================
+   NEWS DETAILS MODAL
+   ========================================================= */
+.news-details-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 30px 40px;
+}
+
+.news-details-img {
+    width: 100%;
+    min-width: unset;
+    height: auto;
+    max-height: 400px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.news-details-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.news-details-title {
+    font-family: "Playfair Display", serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--cream);
+    margin: 0;
+    line-height: 1.3;
+}
+
+.news-details-meta {
+    font-size: 13px;
+    color: var(--gold);
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.news-details-copy {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.7;
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 768px) {
+    .news-details-body {
+        padding: 24px 20px;
+        gap: 20px;
+    }
+
+    .news-details-img {
+        height: 240px;
+    }
+
+    .news-details-title {
+        font-size: 22px;
+    }
+}
+
+.status-toast.news-toast {
+    background: var(--brand-red);
+    color: var(--cream);
+}
+
+/* =========================================================
+   RESPONSIVE NEWS
+   ========================================================= */
+@media (max-width: 768px) {
+    .news-switch {
+        margin: 24px 0 32px;
+    }
+
+    .news-tabs {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .news-tab {
+        padding: 15px 24px;
+        font-size: 18px;
+        flex: 1;
+        width: auto;
+        justify-content: center;
+        white-space: nowrap;
+    }
+
+    .news-tab-sub {
+        font-size: 15px;
+        white-space: normal;
+        line-height: 1.5;
+    }
+
+    .news-img {
+        width: 100%;
+        height: 160px;
+    }
+
+    .news-body {
+        width: 100%;
+        padding: 16px;
+        text-align: center;
+    }
+
+    .news-title {
+        text-align: center;
+    }
+
+    .news-date {
+        text-align: center;
+    }
+
+    .news-copy {
+        text-align: center;
+    }
+
+    .news-release-notice {
+        text-align: center;
+    }
+
+    .news-body .news-product-btn,
+    .news-body button.news-product-btn {
+        margin: 0 auto;
+    }
+
+    .news-badge {
+        margin: 0 auto 2px;
+        display: inline-block;
+    }
+
+    .news-column-title {
+        font-size: 22px;
+    }
+
+    .news-article {
+        flex-direction: column;
+    }
+
+    .news-image-wrapper {
+        width: 100%;
+        min-width: unset;
+        min-height: 220px;
+        height: auto;
+        align-self: stretch;
+    }
+
+    .news-image-wrapper img {
+        width: 100%;
+        height: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .section-news {
+        padding: 50px 0 70px;
+    }
+
+    .news-header {
+        margin-bottom: 36px;
+    }
+
+    .news-grid {
+        gap: 28px;
+    }
+
+    .news-column-header {
+        margin-bottom: 20px;
+    }
+
+    .news-column-list {
+        gap: 14px;
+    }
+
+    .news-article {
+        flex-direction: column;
+    }
+
+    .news-image-wrapper {
+        width: 100%;
+        min-width: unset;
+        min-height: 220px;
+    }
+
+    .news-image-wrapper img {
+        width: 100%;
+        height: 100%;
+    }
+
+    .news-body {
+        width: 100%;
     }
 }

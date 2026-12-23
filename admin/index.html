@@ -50,6 +50,9 @@
 
         <nav class="tabs" aria-label="Admin sections">
             <button type="button" class="tab-btn active" data-panel="events">Events</button>
+            <button type="button" class="tab-btn" data-panel="news">News</button>
+            <button type="button" class="tab-btn" data-panel="accounts">Members</button>
+            <button type="button" class="tab-btn" data-panel="reserve-logs">Reserve Logs</button>
             <button type="button" class="tab-btn" data-panel="visits">Visits</button>
             <button type="button" class="tab-btn" data-panel="settings">Site Settings</button>
             <button type="button" class="tab-btn" data-panel="github">GitHub Sync</button>
@@ -98,6 +101,127 @@
             <section class="card">
                 <h2 class="card-title">Current events</h2>
                 <div id="event-list"></div>
+            </section>
+        </main>
+        </div>
+
+        <div id="panel-news" class="hidden">
+        <main class="layout">
+            <section class="card">
+                <h2 class="card-title" id="news-form-title">Add news article</h2>
+                <form id="news-form">
+                    <input type="hidden" id="news-id">
+                    <div class="form-row">
+                        <div>
+                            <label class="field-label" for="news-type">Type *</label>
+                            <select id="news-type" required>
+                                <option value="global">Global News</option>
+                                <option value="local">Local News</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="news-category">Category *</label>
+                            <input type="text" id="news-category" placeholder="e.g. NEW PRODUCT, GLOBAL RELEASE, LOCAL EVENT" required>
+                        </div>
+                    </div>
+                    <label class="field-label" for="news-title">Title *</label>
+                    <input type="text" id="news-title" placeholder="Article title" required>
+                    <label class="field-label" for="news-long-copy">Long Description *</label>
+                    <textarea id="news-long-copy" rows="6" placeholder="Full description shown in the article details modal"></textarea>
+                    <label class="field-label" for="news-short-copy">Short Description *</label>
+                    <textarea id="news-short-copy" rows="3" placeholder="Auto-generated from long description - shown on homepage cards"></textarea>
+                    <p class="settings-hint" style="margin-top:6px">Short description is auto-generated from the long description. You can override it manually.</p>
+                    <label class="field-label" for="news-date">Date</label>
+                    <input type="text" id="news-date" placeholder="e.g. 15 DECEMBER 2026">
+                    <label class="field-label" for="news-image">Image URL</label>
+                    <input type="url" id="news-image" placeholder="https://…/photo.jpg">
+                    <div class="upload-row">
+                        <button type="button" class="btn btn-ghost btn-small" id="ik-upload-news-btn">Upload image</button>
+                        <span class="upload-hint">picked files are saved to ImageKit and the link fills in automatically</span>
+                        <input type="file" id="ik-file-input-news" accept="image/*" class="hidden">
+                    </div>
+                    <div class="preview-box" id="preview-dropzone-news"><img id="image-preview-news" alt="Preview" class="hidden"></div>
+                    <div class="checkbox-row">
+                        <label class="field-checkbox">
+                            <input type="checkbox" id="news-product-release">
+                            <span>New product release (requires authorised login to view details)</span>
+                        </label>
+                    </div>
+                    <div id="news-product-field" class="hidden">
+                        <label class="field-label" for="news-product-name">Product Name</label>
+                        <input type="text" id="news-product-name" placeholder="e.g. Cohiba Majestuosos 1966">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="news-save-btn">Save article</button>
+                        <button type="button" class="btn btn-ghost hidden" id="news-cancel-btn">Cancel edit</button>
+                        <button type="button" class="btn btn-danger-ghost hidden" id="news-delete-btn">Delete article</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">Current news articles</h2>
+                <div class="form-actions" style="margin-bottom: 12px;">
+                    <button type="button" class="btn btn-primary btn-small" id="news-publish-btn">SAVE ALL CHANGES</button>
+                </div>
+                <div id="news-list"></div>
+            </section>
+        </main>
+        </div>
+
+        <div id="panel-accounts" class="hidden">
+        <main class="layout">
+            <section class="card">
+                <h2 class="card-title">Product Access Accounts</h2>
+                <p class="settings-hint">Create customer accounts that can view new product release details. The username and password are shared with authorised customers; entering them on the site unlocks the product article.</p>
+                <form id="account-form">
+                    <input type="hidden" id="account-id">
+                    <div class="form-row">
+                        <div>
+                            <label class="field-label" for="account-name">Name *</label>
+                            <input type="text" id="account-name" placeholder="e.g. John Smith" required>
+                        </div>
+                        <div>
+                            <label class="field-label" for="account-user-id">User ID (auto)</label>
+                            <input type="text" id="account-user-id" placeholder="Auto-generated from name" readonly>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div>
+                            <label class="field-label" for="account-username">Username *</label>
+                            <input type="text" id="account-username" placeholder="e.g. member2026" required>
+                            <button type="button" class="btn btn-ghost btn-small" id="account-username-gen-btn">Generate</button>
+                        </div>
+                        <div>
+                            <label class="field-label" for="account-password">Password *</label>
+                            <input type="password" id="account-password" placeholder="e.g. Habanos2026!" required>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="account-save-btn">Save account</button>
+                        <button type="button" class="btn btn-ghost hidden" id="account-cancel-btn">Cancel edit</button>
+                        <button type="button" class="btn btn-danger-ghost hidden" id="account-delete-btn">Delete account</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">Current accounts</h2>
+                <div id="account-list"></div>
+            </section>
+        </main>
+        </div>
+
+        <div id="panel-reserve-logs" class="hidden">
+        <main class="layout">
+            <section class="card">
+                <h2 class="card-title">Reserve Logs</h2>
+                <p class="settings-hint">Logs of RESERVE NOW taps from the live site, stored locally. Click Publish to GitHub to push them to js/reserve-logs.js so the Verify page can validate reference codes.</p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary btn-small" id="reserve-logs-sync-btn">Pull from GitHub</button>
+                    <button type="button" class="btn btn-danger-ghost btn-small" id="reserve-logs-clear-btn">Clear all logs</button>
+                </div>
+                <div id="reserve-logs-list"></div>
             </section>
         </main>
         </div>

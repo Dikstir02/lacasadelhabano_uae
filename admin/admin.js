@@ -100,6 +100,38 @@ async function loadFileEvents() {
     }
 }
 
+function parseNewsFile(text) {
+    if (!text) return null;
+    const marker = 'window.LCDH_NEWS =';
+    const idx = text.indexOf(marker);
+    if (idx === -1) return null;
+    let body = text.slice(idx + marker.length).trim();
+    /* news-data.js has more content after the array (LCDH_PRODUCT_ACCOUNTS),
+       so stop at the first ]; that closes the array. */
+    const endIdx = body.indexOf('];');
+    if (endIdx === -1) return null;
+    body = body.slice(0, endIdx + 1);
+    body = body.replace(/,\s*\]/, ']'); /* drop trailing comma before ] */
+    try {
+        const parsed = JSON.parse(body);
+        return Array.isArray(parsed) ? parsed : null;
+    } catch (error) {
+        console.warn('Could not parse news-data.js:', error.message);
+        return null;
+    }
+}
+
+async function loadFileNews() {
+    try {
+        const resp = await fetch('../js/news-data.js', { cache: 'no-store' });
+        if (!resp.ok) return null;
+        return parseNewsFile(await resp.text());
+    } catch (error) {
+        console.warn('Could not load news-data.js:', error);
+        return null;
+    }
+}
+
 function currentEvents() {
     if (fileEvents && fileEvents.length > 0) return fileEvents.slice();
     const stored = loadEvents();
@@ -395,6 +427,7 @@ async function openAdmin() {
     $('#login-view').classList.add('hidden');
     $('#admin-view').classList.remove('hidden');
     fileEvents = await loadFileEvents();
+    fileNews = await loadFileNews();
     fileSettings = await loadFileSettings();
     /* Pull the latest committed files so the panel always starts from
        the repo's current data (another device may have pushed since the
@@ -486,6 +519,18 @@ async function autoSyncFromGitHub() {
         if (JSON.stringify(repoSettings) !== JSON.stringify(localSettings)) {
             fileSettings = cloneSettings(repoSettings);
             localStorage.setItem(SETTINGS_KEY, JSON.stringify({ settings: repoSettings }));
+            synced++;
+        }
+    }
+
+    /* --- news --- */
+    const newsText = await fetchRepoFile('js/news-data.js');
+    const repoNews = parseNewsFile(newsText);
+    if (repoNews) {
+        const localNews = currentNews();
+        if (JSON.stringify(repoNews) !== JSON.stringify(localNews)) {
+            fileNews = repoNews.slice();
+            persistNews(repoNews);
             synced++;
         }
     }
@@ -1008,6 +1053,7 @@ function currentSettings() {
             return withDefaults;
         });
     }
+    if (Array.isArray(base.accounts)) merged.accounts = base.accounts.slice();
     return merged;
 }
 
@@ -1194,6 +1240,204 @@ $('#settings-restore-btn').addEventListener('click', async () => {
     fileSettings = await loadFileSettings();
     renderSettingsForm();
     showStatus('Settings restored ✓');
+});
+
+/* =========================================================
+   MEMBER ACCOUNTS - product access credentials for new
+   product releases. Stored in localStorage, published to
+   js/site-settings.js as settings.accounts, and read by
+   the live site via window.LCDH_SETTINGS.accounts.
+   ========================================================= */
+
+const ACCOUNTS_KEY = 'lcdh_accounts_v1';
+
+const DEFAULT_ACCOUNTS = [
+    { id: 'member-001', name: 'Member 2026', username: 'member2026', password: 'Habanos2026!' }
+];
+
+let fileAccounts = null;
+
+function loadAccountsFromStorage() {
+    try {
+        const raw = localStorage.getItem(ACCOUNTS_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && Array.isArray(parsed.accounts) ? parsed.accounts : null;
+    } catch (error) {
+        return null;
+    }
+}
+
+function currentAccounts() {
+    if (fileAccounts && fileAccounts.length > 0) return fileAccounts.slice();
+    const stored = loadAccountsFromStorage();
+    return stored && stored.length > 0 ? stored : DEFAULT_ACCOUNTS.slice();
+}
+
+function buildAccountsFile(accounts) {
+    return 'window.LCDH_PRODUCT_ACCOUNTS = ' + JSON.stringify(accounts, null, 2) + ';\n';
+}
+
+/* Auto-generate a user ID from the member name: member-001, member-002, etc.
+   Slugs the name and appends a zero-padded sequence that never collides with
+   existing account IDs. */
+function generateUserId(name) {
+    const slug = String(name || '').toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'member';
+    const existing = currentAccounts().map((a) => a.id);
+    let n = 1;
+    let candidate = slug + '-' + String(n).padStart(3, '0');
+    while (existing.includes(candidate)) {
+        n += 1;
+        candidate = slug + '-' + String(n).padStart(3, '0');
+    }
+    return candidate;
+}
+
+function clearAccountForm() {
+    $('#account-id').value = '';
+    $('#account-name').value = '';
+    $('#account-user-id').value = '';
+    $('#account-username').value = '';
+    $('#account-password').value = '';
+    $('#account-save-btn').textContent = 'Save account';
+    $('#account-cancel-btn').classList.add('hidden');
+    $('#account-delete-btn').classList.add('hidden');
+}
+
+function renderAccountList() {
+    const accounts = currentAccounts();
+    const list = $('#account-list');
+    if (!list) return;
+
+    if (accounts.length === 0) {
+        list.innerHTML = '<p class="empty-note">No accounts saved.</p>';
+        return;
+    }
+
+    list.innerHTML = accounts.map((acc, index) => (
+        '<article class="event-item" data-index="' + index + '">' +
+            '<div class="item-body">' +
+                '<span class="chip">' + escapeHtml(acc.id) + '</span>' +
+                '<h3 class="item-title">' + escapeHtml(acc.name) + '</h3>' +
+                '<p class="item-meta">User: ' + escapeHtml(acc.username) + '</p>' +
+            '</div>' +
+            '<div class="item-actions">' +
+                '<button type="button" class="btn btn-ghost btn-small" data-action="edit" data-index="' + index + '">Edit</button>' +
+                '<button type="button" class="btn btn-danger-ghost btn-small" data-action="delete" data-index="' + index + '">Delete</button>' +
+            '</div>' +
+        '</article>'
+    )).join('');
+}
+
+$('#account-form').addEventListener('submit', async (formEvent) => {
+    formEvent.preventDefault();
+
+    const name = $('#account-name').value.trim();
+    const id = $('#account-id').value || generateUserId(name);
+    const account = {
+        id: id,
+        name: name,
+        username: $('#account-username').value.trim(),
+        password: $('#account-password').value.trim()
+    };
+
+    const accounts = currentAccounts();
+    const wasEdit = $('#account-id').value !== '';
+    const editIndex = wasEdit ? accounts.findIndex((a) => a.id === account.id) : -1;
+
+    if (!wasEdit) {
+        accounts.push(account);
+    } else if (editIndex !== -1) {
+        accounts[editIndex] = account;
+    }
+
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify({ accounts }));
+    fileAccounts = accounts.slice();
+    clearAccountForm();
+    renderAccountList();
+    showStatus(wasEdit ? 'Account updated ✓' : 'Account added ✓');
+
+    /* Publish accounts into site settings so the live site can read them. */
+    const settings = currentSettings();
+    settings.accounts = accounts.slice();
+    await publishAndReport('js/site-settings.js', buildSettingsFile(settings),
+        'Update product access accounts via admin', 'Account saved ✓');
+});
+
+$('#account-list').addEventListener('click', async (clickEvent) => {
+    const button = clickEvent.target.closest('button[data-action]');
+    if (!button) return;
+
+    const index = Number(button.dataset.index);
+    const accounts = currentAccounts();
+    const target = accounts[index];
+    if (!target) return;
+
+    if (button.dataset.action === 'edit') {
+        $('#account-id').value = target.id;
+        $('#account-name').value = target.name || '';
+        $('#account-user-id').value = target.id;
+        $('#account-username').value = target.username || '';
+        $('#account-password').value = target.password || '';
+        $('#account-save-btn').textContent = 'Update account';
+        $('#account-cancel-btn').classList.remove('hidden');
+        $('#account-delete-btn').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    if (button.dataset.action === 'delete') {
+        if (!confirm('Remove access for "' + (target.name || 'this member') + '"?')) return;
+        const filtered = accounts.filter((_, i) => i !== index);
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify({ accounts }));
+        fileAccounts = filtered.slice();
+        clearAccountForm();
+        renderAccountList();
+        showStatus('Account removed ✓');
+        const settings = currentSettings();
+        settings.accounts = filtered.slice();
+        await publishAndReport('js/site-settings.js', buildSettingsFile(settings),
+            'Remove product access account via admin', 'Account removed ✓');
+    }
+});
+
+$('#account-cancel-btn').addEventListener('click', () => {
+    clearAccountForm();
+    showStatus('Edit cancelled');
+});
+
+/* Auto-generate the user ID whenever the name changes. */
+$('#account-name').addEventListener('input', () => {
+    if (!$('#account-id').value) {
+        $('#account-user-id').value = generateUserId($('#account-name').value);
+    }
+});
+
+/* Generate a username from the member name: slug + unique number if needed. */
+$('#account-username-gen-btn').addEventListener('click', () => {
+    const name = $('#account-name').value.trim();
+    if (!name) {
+        showStatus('Enter a name first');
+        $('#account-name').focus();
+        return;
+    }
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const accounts = currentAccounts();
+    const existing = accounts.map((a) => a.username);
+    let candidate = slug || 'member';
+    let n = 1;
+    while (existing.includes(candidate)) {
+        candidate = slug + n;
+        n += 1;
+    }
+    $('#account-username').value = candidate;
+
+    /* Password: first three lowercase letters of the name + "2026" */
+    const letters = name.replace(/[^a-zA-Z]/g, '').slice(0, 3).toLowerCase();
+    $('#account-password').value = (letters ? letters : 'lcdh') + '2026';
+
+    showStatus('Username and password generated ✓');
 });
 
 /* =========================================================
@@ -1456,9 +1700,304 @@ $('#gh-test-btn').addEventListener('click', async () => {
     showStatus('GitHub connection OK ✓');
 });
 
+/* =========================================================
+   NEWS MODULE - manage news articles exported to
+   js/news-data.js for the live site.
+   ========================================================= */
+
+const NEWS_KEY = 'lcdh_news_v1';
+
+const DEFAULT_NEWS = [
+    {
+        id: 'news-1',
+        type: 'global',
+        category: 'GLOBAL RELEASE',
+        title: 'Cohiba Behike 56 Limited Edition Arrives in UAE',
+        copy: 'The most exclusive Habano in the world, now available at La Casa del Habano UAE. Limited to just 50 boxes.',
+        shortCopy: 'Cohiba Behike 56 Limited Edition Arrives in UAE - limited to just 50 boxes.',
+        date: '15 DECEMBER 2026',
+        image: 'https://images.pexels.com/photos/33731258/pexels-photo-33731258.jpeg',
+        isProductRelease: false
+    }
+];
+
+let fileNews = null;
+let editingNewsId = null;
+
+function loadNewsFromStorage() {
+    try {
+        const raw = localStorage.getItem(NEWS_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && Array.isArray(parsed.news) ? parsed.news : null;
+    } catch (error) {
+        return null;
+    }
+}
+
+function currentNews() {
+    if (fileNews && fileNews.length > 0) return fileNews.slice();
+    const stored = loadNewsFromStorage();
+    return stored && stored.length > 0 ? stored : DEFAULT_NEWS.slice();
+}
+
+function persistNews(news) {
+    localStorage.setItem(NEWS_KEY, JSON.stringify({ news }));
+    fileNews = news.slice();
+}
+
+function generateNewsId(news) {
+    let n = 1;
+    let candidate = 'news-' + String(n).padStart(3, '0');
+    const existing = news.map((a) => a.id);
+    while (existing.includes(candidate)) {
+        n += 1;
+        candidate = 'news-' + String(n).padStart(3, '0');
+    }
+    return candidate;
+}
+
+/* Auto-generate a short description from the long description: take the
+   first sentence (up to the first period), or fall back to the first 120
+   characters with an ellipsis if it was cut. */
+function generateShortCopy(longCopy) {
+    if (!longCopy) return '';
+    const trimmed = longCopy.trim();
+    const sentenceEnd = trimmed.indexOf('. ');
+    if (sentenceEnd !== -1 && sentenceEnd < 200) {
+        return trimmed.slice(0, sentenceEnd + 1);
+    }
+    if (trimmed.length <= 140) return trimmed;
+    return trimmed.slice(0, 137).trim() + '…';
+}
+
+function buildNewsFile(news) {
+    return 'window.LCDH_NEWS = ' + JSON.stringify(news, null, 2) + ';\n';
+}
+
+function clearNewsForm() {
+    $('#news-id').value = '';
+    $('#news-type').value = 'global';
+    $('#news-category').value = '';
+    $('#news-title').value = '';
+    $('#news-long-copy').value = '';
+    $('#news-short-copy').value = '';
+    $('#news-date').value = '';
+    $('#news-image').value = '';
+    $('#image-preview-news').classList.add('hidden');
+    $('#news-product-release').checked = false;
+    $('#news-product-field').classList.add('hidden');
+    $('#news-product-name').value = '';
+    editingNewsId = null;
+    $('#news-form-title').textContent = 'Add news article';
+    $('#news-save-btn').textContent = 'Save article';
+    $('#news-cancel-btn').classList.add('hidden');
+    $('#news-delete-btn').classList.add('hidden');
+}
+
+const NEWS_MONTHS = {
+    JANUARY: 0, FEBRUARY: 1, MARCH: 2, APRIL: 3, MAY: 4, JUNE: 5,
+    JULY: 6, AUGUST: 7, SEPTEMBER: 8, OCTOBER: 9, NOVEMBER: 10, DECEMBER: 11
+};
+
+function parseNewsDate(dateStr) {
+    if (!dateStr) return new Date(0);
+    const parts = String(dateStr).trim().split(/\s+/);
+    if (parts.length < 3) return new Date(0);
+    const day = Number(parts[0]);
+    const month = NEWS_MONTHS[String(parts[1]).toUpperCase()];
+    const year = Number(parts[2]);
+    if (Number.isNaN(day) || month === undefined || Number.isNaN(year)) return new Date(0);
+    return new Date(year, month, day);
+}
+
+function sortedNewsByDate(news) {
+    return news.slice().sort((a, b) => parseNewsDate(b.date) - parseNewsDate(a.date));
+}
+
+function renderNewsList() {
+    const news = currentNews();
+    const list = $('#news-list');
+    if (!list) return;
+
+    if (news.length === 0) {
+        list.innerHTML = '<p class="empty-note">No news articles saved.</p>';
+        return;
+    }
+
+    const sorted = sortedNewsByDate(news);
+
+    list.innerHTML = sorted.map((article, index) => (
+        '<article class="event-item" data-index="' + index + '">' +
+            '<img class="thumb" src="' + escapeHtml(article.image) + '" alt="" draggable="false" onerror="this.style.visibility=\'hidden\'">' +
+            '<div class="item-body">' +
+                '<span class="chip">' + escapeHtml(article.type.toUpperCase()) + ' · ' + escapeHtml(article.category) + '</span>' +
+                '<h3 class="item-title">' + escapeHtml(article.title) + '</h3>' +
+                (article.date ? '<p class="item-meta">' + escapeHtml(article.date) + '</p>' : '') +
+                (article.shortCopy || article.copy ? '<p class="item-copy">' + escapeHtml(article.shortCopy || article.copy) + '</p>' : '') +
+                (article.isProductRelease ? '<span class="chip" style="color:var(--gold-outline)">NEW PRODUCT</span>' : '') +
+            '</div>' +
+            '<div class="item-actions">' +
+                '<button type="button" class="btn btn-ghost btn-small" data-action="edit" data-index="' + index + '">Edit</button>' +
+                '<button type="button" class="btn btn-danger-ghost btn-small" data-action="delete" data-index="' + index + '">Delete</button>' +
+            '</div>' +
+        '</article>'
+    )).join('');
+}
+
+$('#news-form').addEventListener('submit', async (formEvent) => {
+    formEvent.preventDefault();
+
+    const news = currentNews();
+    const id = $('#news-id').value || generateNewsId(news);
+    const isProductRelease = $('#news-product-release').checked;
+    const longCopy = $('#news-long-copy').value.trim();
+    const shortCopy = $('#news-short-copy').value.trim() || generateShortCopy(longCopy);
+    const article = {
+        id: id,
+        type: $('#news-type').value,
+        category: $('#news-category').value.trim(),
+        title: $('#news-title').value.trim(),
+        copy: longCopy,
+        shortCopy: shortCopy,
+        date: $('#news-date').value.trim(),
+        image: $('#news-image').value.trim(),
+        isProductRelease: isProductRelease,
+        productName: isProductRelease ? $('#news-product-name').value.trim() : undefined
+    };
+
+    const wasEdit = $('#news-id').value !== '';
+    const editIndex = wasEdit ? news.findIndex((a) => a.id === article.id) : -1;
+
+    if (!wasEdit) {
+        news.push(article);
+    } else if (editIndex !== -1) {
+        news[editIndex] = article;
+    }
+
+    persistNews(news);
+    clearNewsForm();
+    renderNewsList();
+    showStatus(wasEdit ? 'Article updated ✓ (not published yet)' : 'Article added ✓ (not published yet)');
+});
+
+$('#news-list').addEventListener('click', async (clickEvent) => {
+    const button = clickEvent.target.closest('button[data-action]');
+    if (!button) return;
+
+    const index = Number(button.dataset.index);
+    const news = sortedNewsByDate(currentNews());
+    const target = news[index];
+    if (!target) return;
+
+    if (button.dataset.action === 'edit') {
+        $('#news-id').value = target.id;
+        $('#news-type').value = target.type || 'global';
+        $('#news-category').value = target.category || '';
+        $('#news-title').value = target.title || '';
+        $('#news-long-copy').value = target.copy || '';
+        $('#news-short-copy').value = target.shortCopy || target.copy || '';
+        $('#news-date').value = target.date || '';
+        $('#news-image').value = target.image || '';
+        $('#image-preview-news').src = target.image || '';
+        $('#image-preview-news').classList.toggle('hidden', !target.image);
+        $('#news-product-release').checked = target.isProductRelease === true;
+        $('#news-product-field').classList.toggle('hidden', !target.isProductRelease);
+        $('#news-product-name').value = target.productName || '';
+        editingNewsId = target.id;
+        $('#news-form-title').textContent = 'Editing: ' + (target.title || 'article');
+        $('#news-save-btn').textContent = 'Update article';
+        $('#news-cancel-btn').classList.remove('hidden');
+        $('#news-delete-btn').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    if (button.dataset.action === 'delete') {
+        if (!confirm('Remove "' + (target.title || 'this article') + '" from news?')) return;
+        const filtered = news.filter((_, i) => i !== index);
+        persistNews(filtered);
+        editingNewsId = null;
+        clearNewsForm();
+        renderNewsList();
+        showStatus('Article removed ✓ (not published yet)');
+    }
+});
+
+/* Single publish button - pushes all pending news changes to GitHub in one call */
+$('#news-publish-btn').addEventListener('click', async () => {
+    const news = currentNews();
+    if (!news || news.length === 0) {
+        showStatus('Nothing to publish.');
+        return;
+    }
+    showStatus('Publishing news to GitHub…');
+    await publishAndReport('js/news-data.js', buildNewsFile(news),
+        'Save news via admin (batch publish)', 'News published ✓');
+});
+
+$('#news-cancel-btn').addEventListener('click', () => {
+    clearNewsForm();
+    showStatus('Edit cancelled');
+});
+
+$('#news-product-release').addEventListener('change', () => {
+    $('#news-product-field').classList.toggle('hidden', !$('#news-product-release').checked);
+});
+
+/* Auto-generate short description from long description as the user types. */
+$('#news-long-copy').addEventListener('input', () => {
+    if (!$('#news-short-copy').value) {
+        $('#news-short-copy').value = generateShortCopy($('#news-long-copy').value);
+    }
+});
+
+/* News image preview + ImageKit upload */
+$('#ik-upload-news-btn').addEventListener('click', () => $('#ik-file-input-news').click());
+
+$('#ik-file-input-news').addEventListener('change', (fileEvent) => {
+    handleIkFileNews(fileEvent.target.files && fileEvent.target.files[0]);
+    fileEvent.target.value = '';
+});
+
+const dropzoneNews = $('#preview-dropzone-news');
+['dragenter', 'dragover'].forEach((type) => dropzoneNews.addEventListener(type, (dragEvent) => {
+    dragEvent.preventDefault();
+    dropzoneNews.classList.add('drag-over');
+}));
+['dragleave', 'drop'].forEach((type) => dropzoneNews.addEventListener(type, (dragEvent) => {
+    dragEvent.preventDefault();
+    dropzoneNews.classList.remove('drag-over');
+}));
+dropzoneNews.addEventListener('drop', (dragEvent) => {
+    handleIkFileNews(dragEvent.dataTransfer && dragEvent.dataTransfer.files && dragEvent.dataTransfer.files[0]);
+});
+
+async function handleIkFileNews(file) {
+    if (!file) return;
+    const uploadBtn = $('#ik-upload-news-btn');
+    uploadBtn.disabled = true;
+    showStatus('Uploading to ImageKit…');
+    const result = await uploadToImageKit(file);
+    uploadBtn.disabled = false;
+    if (!result.ok) {
+        showStatus('Upload failed: ' + result.error);
+        return;
+    }
+    $('#news-image').value = result.url;
+    $('#news-image').dispatchEvent(new Event('change'));
+    showStatus('Image uploaded ✓');
+}
+
+$('#news-image').addEventListener('change', () => {
+    const preview = $('#image-preview-news');
+    if (!$('#news-image').value) { preview.classList.add('hidden'); return; }
+    preview.src = $('#news-image').value;
+    preview.classList.remove('hidden');
+});
+
 /* ===== admin tabs ===== */
 
-const PANEL_IDS = ['events', 'visits', 'settings', 'github'];
+const PANEL_IDS = ['events', 'news', 'accounts', 'reserve-logs', 'visits', 'settings', 'github'];
 
 document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1470,5 +2009,100 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
         if (btn.dataset.panel === 'visits') initVisitsPanel();
         if (btn.dataset.panel === 'settings') renderSettingsForm();
         if (btn.dataset.panel === 'github') renderGitHubPanel();
+        if (btn.dataset.panel === 'news') renderNewsList();
+        if (btn.dataset.panel === 'accounts') renderAccountList();
+        if (btn.dataset.panel === 'reserve-logs') renderReserveLogs();
     });
+});
+
+/* =========================================================
+   RESERVE LOGS - view RESERVE NOW taps logged from the live site.
+   Stored in localStorage under lcdh_reserve_logs_v1 by script.js.
+   ========================================================= */
+
+const RESERVE_LOGS_KEY = 'lcdh_reserve_logs_v1';
+
+function loadReserveLogs() {
+    try {
+        const raw = localStorage.getItem(RESERVE_LOGS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function renderReserveLogs() {
+    const logs = loadReserveLogs();
+    const list = $('#reserve-logs-list');
+    if (!list) return;
+
+    if (logs.length === 0) {
+        list.innerHTML = '<p class="empty-note">No reserve logs yet.</p>';
+        return;
+    }
+
+    list.innerHTML = logs.map((entry) => (
+        '<article class="event-item">' +
+            '<div class="item-body">' +
+                '<h3 class="item-title">' + escapeHtml(entry.member || '—') + '</h3>' +
+                '<p class="item-meta">Product: ' + escapeHtml(entry.product || '—') + ' · Member Code: ' +
+                escapeHtml(entry.memberCode || '—') + '</p>' +
+                '<p class="item-copy">Ref: ' + escapeHtml(entry.refNo || entry.initiated || '—') + '</p>' +
+            '</div>' +
+        '</article>'
+    )).join('');
+}
+
+$('#reserve-logs-clear-btn').addEventListener('click', () => {
+    if (!confirm('Clear all reserve logs? This cannot be undone.')) return;
+    localStorage.removeItem(RESERVE_LOGS_KEY);
+    renderReserveLogs();
+    showStatus('Reserve logs cleared ✓');
+});
+
+/* Pull reserve logs from GitHub js/reserve-logs.js and merge into localStorage. */
+$('#reserve-logs-sync-btn').addEventListener('click', async () => {
+    showStatus('Pulling reserve logs from GitHub…');
+    try {
+        const resp = await fetch('../js/reserve-logs.js?v=' + Date.now(), { cache: 'no-store' });
+        if (!resp.ok) {
+            showStatus('Could not reach reserve logs on GitHub.');
+            return;
+        }
+        const text = await resp.text();
+        const marker = 'window.LCDH_RESERVE_LOGS =';
+        const idx = text.indexOf(marker);
+        if (idx === -1) {
+            showStatus('Reserve logs file not found on GitHub.');
+            return;
+        }
+        let body = text.slice(idx + marker.length).trim();
+        const endIdx = body.indexOf('];');
+        if (endIdx === -1) {
+            showStatus('Reserve logs file is malformed.');
+            return;
+        }
+        body = body.slice(0, endIdx + 1);
+        body = body.replace(/,\s*\]/, ']');
+        const parsed = JSON.parse(body);
+        if (!Array.isArray(parsed)) {
+            showStatus('Reserve logs file is malformed.');
+            return;
+        }
+
+        /* Merge with existing local logs: online wins for duplicate refNo. */
+        const existing = loadReserveLogs();
+        const byRef = new Map();
+        existing.forEach((e) => { if (e && e.refNo) byRef.set(e.refNo, e); });
+        parsed.forEach((e) => { if (e && e.refNo) byRef.set(e.refNo, e); });
+        const merged = [...byRef.values()];
+
+        localStorage.setItem(RESERVE_LOGS_KEY, JSON.stringify(merged));
+        renderReserveLogs();
+        showStatus('Reserve logs synced from GitHub ✓ (' + merged.length + ' entries)');
+    } catch (error) {
+        showStatus('Sync failed: ' + error.message);
+    }
 });

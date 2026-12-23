@@ -119,13 +119,14 @@
             </a>
             <div class="desktop-nav">
                 <a class="nav-link" href="#home">HOME</a>
+                <a class="nav-link" href="#news">NEWS</a>
                 <a class="nav-link" href="#heritage">HERITAGE</a>
                 <a class="nav-link" href="#experience">THE EXPERIENCE</a>
                 <a class="nav-link" href="#locations">LOCATIONS</a>
                 <a class="nav-link" href="#about">ABOUT US</a>
-                <a class="nav-link habanos-logo-link" href="https://www.habanos.com/en/" target="_blank" rel="noopener noreferrer">
-                    <img src="habanos.svg" alt="Habanos" class="habanos-logo" width="120">
-                </a>
+<a class="nav-link habanos-logo-link" href="#" data-habanos-link>
+    <img src="habanos.svg" alt="Habanos" class="habanos-logo" width="120">
+</a>
             </div>
             <button id="menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" class="menu-button">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
@@ -137,6 +138,7 @@
     <aside id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation">
         <nav class="mobile-nav">
             <a class="display" href="#home">Home</a>
+            <a class="display" href="#news">News</a>
             <a class="display" href="#heritage">Heritage</a>
             <a class="display" href="#experience">The Experience</a>
             <a class="display" href="#locations">Locations</a>
@@ -160,6 +162,79 @@
                 </div>
             </div>
         </section>
+
+        <!-- ===== NEWS ===== -->
+        <section id="news" class="section section-news">
+            <div class="container">
+
+                <!-- News Type Switch -->
+                <div class="news-switch">
+                    <div class="news-tabs">
+                        <button type="button" class="news-tab active" data-tab="global">Global News</button>
+                        <button type="button" class="news-tab" data-tab="local">Local News</button>
+                    </div>
+                    <span class="news-tab-sub active" id="news-sub-global">Stay informed with the latest official news and announcements from Habanos S.A. worldwide.</span>
+                    <span class="news-tab-sub" id="news-sub-local">Discover new arrivals, upcoming releases, and exclusive updates from La Casa del Habano.</span>
+                </div>
+
+                <!-- Single News Column List -->
+                <div class="news-single-column" id="news-single-list">
+                    <!-- News articles injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== NEWS DETAILS MODAL ===== -->
+        <div id="news-details-modal" class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="news-details-title" aria-hidden="true">
+            <div class="auth-modal-backdrop" data-news-close></div>
+            <div class="auth-modal-card" role="document" style="max-width: 700px;">
+                <button type="button" class="auth-modal-close" data-news-close aria-label="Close">&times;</button>
+                <div class="news-details-body">
+                    <img id="news-details-img" class="news-details-img" alt="" loading="lazy">
+                    <div class="news-details-content">
+                        <h2 id="news-details-title" class="news-details-title"></h2>
+                        <p class="news-details-meta" id="news-details-meta"></p>
+                        <p class="news-details-copy" id="news-details-copy"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PRODUCT ACCESS MODAL ===== -->
+        <div id="product-access-modal" class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="product-access-title" aria-hidden="true">
+            <div class="auth-modal-backdrop" data-product-close></div>
+            <div class="auth-modal-card" role="document">
+                <h2 id="product-access-title" class="auth-modal-title">AUTHENTICATION</h2>
+                <p class="auth-modal-copy">Please enter the credentials provided by<br>La Casa del Habano UAE.</p>
+                <form id="product-access-form" class="auth-modal-form">
+                    <div class="form-field">
+                        <label class="field-label" for="product-username">Username</label>
+                        <input type="text" id="product-username" autocomplete="username" placeholder="Enter username" required>
+                    </div>
+                    <div class="form-field">
+                        <label class="field-label" for="product-password">Password</label>
+                        <input type="password" id="product-password" autocomplete="current-password" placeholder="Enter password" required>
+                    </div>
+                    <p class="auth-modal-error" id="product-access-error" role="alert"></p>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-ghost btn-small" data-product-close>Cancel</button>
+                        <button type="submit" class="btn btn-primary">Enter</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ===== HABANOS CONFIRM MODAL ===== -->
+        <div id="habanos-confirm-modal" class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="habanos-confirm-title" aria-hidden="true">
+            <div class="auth-modal-backdrop" data-habanos-close></div>
+            <div class="auth-modal-card" role="document">
+                <p class="auth-modal-copy">This will redirect you to the official Habanos S.A. page. Do you wish to proceed?</p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost btn-small" data-habanos-close>Cancel</button>
+                    <button type="button" class="btn btn-primary btn-small" id="habanos-go-btn">Go</button>
+                </div>
+            </div>
+        </div>
 
         <!-- ===== HERITAGE ===== -->
         <section id="heritage" class="section paper-grain">
@@ -276,7 +351,6 @@
             <div class="auth-modal-backdrop" data-auth-close></div>
             <div class="auth-modal-card" role="document">
                 <button type="button" class="auth-modal-close" data-auth-close aria-label="Close authenticity check">&times;</button>
-                <h2 id="auth-modal-title" class="auth-modal-title">Habanos Authenticity Check</h2>
                 <iframe src="https://www.habanos.com/en/authenticity-check/" class="auth-modal-iframe" title="Habanos Authenticity Check" loading="lazy"></iframe>
             </div>
         </div>
@@ -448,7 +522,7 @@
                 <p class="footer-heading">NAVIGATION</p>
                 <ul class="footer-nav">
                     <li><a href="#home" class="footer-link">Home</a></li>
-                    <li><a href="#about" class="footer-link">About Us</a></li>
+                    <li><a href="#about" class="footer-link">Our Story</a></li>
                     <li><a href="#experience" class="footer-link">The Experience</a></li>
                     <li><a href="#events" class="footer-link">Events</a></li>
                     <li><a href="#locations" class="footer-link">Our Locations</a></li>
@@ -528,6 +602,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="js/events-data.js?v=2"></script>
+    <script src="js/news-data.js?v=1"></script>
     <script src="script.js?v=34"></script>
     <script src="audio.js?v=7"></script>
 </body>

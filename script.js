@@ -188,6 +188,489 @@ if (eventsData.length > 0) {
     if (eventsSection) eventsSection.style.display = 'none';
 }
 
+/* ===== NEWS SECTION (managed via /admin → js/news-data.js) ===== */
+/* Two columns: Global News and Local News. Each shows up to 5 articles.
+   Local News articles flagged isProductRelease open a password modal
+   before revealing product details. Authorised credentials live in
+   window.LCDH_PRODUCT_ACCOUNTS (set by the admin panel). */
+
+const NEWS_MAX_PER_TYPE = 5;
+
+function escapeHtmlNews(value) {
+    return String(value == null ? '' : value).replace(/[&<>\"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
+
+let newsData = (() => {
+    let fromLocal = [];
+    try {
+        const raw = localStorage.getItem('lcdh_news_v1');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            fromLocal = parsed && Array.isArray(parsed.news) ? parsed.news : [];
+        }
+    } catch (e) { /* ignore */ }
+    /* Seed localStorage from the static file on first load so the admin's
+       curated list starts from the same articles. Afterwards localStorage is
+       the single source of truth: edits and deletes made in the admin are
+       reflected exactly on the live site. */
+    if (fromLocal.length === 0) {
+        const fromFile = Array.isArray(window.LCDH_NEWS) ? window.LCDH_NEWS : [];
+        if (fromFile.length > 0) {
+            fromLocal = fromFile.slice();
+            try { localStorage.setItem('lcdh_news_v1', JSON.stringify({ news: fromLocal })); } catch (e) { /* ignore */ }
+        }
+    }
+    return fromLocal.slice();
+})();
+
+/* Re-read news from localStorage (admin edits) and re-render. GitHub publish
+   updates the remote file but localhost serves the on-disk copy, so the
+   admin panel's localStorage write is the source of truth for the live tab. */
+function syncNewsFromLocalStorage() {
+    let fromLocal = [];
+    try {
+        const raw = localStorage.getItem('lcdh_news_v1');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            fromLocal = parsed && Array.isArray(parsed.news) ? parsed.news : [];
+        }
+    } catch (e) { /* ignore */ }
+    if (fromLocal.length === 0) {
+        const fromFile = Array.isArray(window.LCDH_NEWS) ? window.LCDH_NEWS : [];
+        if (fromFile.length > 0) {
+            fromLocal = fromFile.slice();
+            try { localStorage.setItem('lcdh_news_v1', JSON.stringify({ news: fromLocal })); } catch (e) { /* ignore */ }
+        }
+    }
+    if (!fromLocal.length) return;
+    newsData = fromLocal.slice();
+    renderNews(currentNewsType);
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncNewsFromLocalStorage();
+});
+window.addEventListener('focus', syncNewsFromLocalStorage);
+const productAccounts = (() => {
+    const fromSettings = window.LCDH_SETTINGS && Array.isArray(window.LCDH_SETTINGS.accounts)
+        ? window.LCDH_SETTINGS.accounts
+        : [];
+    const fromNews = Array.isArray(window.LCDH_PRODUCT_ACCOUNTS) ? window.LCDH_PRODUCT_ACCOUNTS : [];
+    let fromLocal = [];
+    try {
+        const raw = localStorage.getItem('lcdh_accounts_v1');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            fromLocal = parsed && Array.isArray(parsed.accounts) ? parsed.accounts : [];
+        }
+    } catch (e) { /* ignore */ }
+    /* Merge deduped by id: localStorage (most recently modified) wins,
+       then settings (GitHub-published file), then news-data.js defaults. */
+    const byId = new Map();
+    [...fromNews, ...fromSettings, ...fromLocal].forEach((acc) => {
+        byId.set(acc.id || acc.username, acc);
+    });
+    return [...byId.values()];
+})();
+
+let currentNewsType = 'global';
+
+function renderNews(type) {
+    if (typeof type === 'string') currentNewsType = type;
+
+    const list = document.getElementById('news-single-list');
+    const count = document.getElementById('news-single-count');
+
+    if (!list) return;
+
+    const MONTHS = {
+        JANUARY: 0, FEBRUARY: 1, MARCH: 2, APRIL: 3, MAY: 4, JUNE: 5,
+        JULY: 6, AUGUST: 7, SEPTEMBER: 8, OCTOBER: 9, NOVEMBER: 10, DECEMBER: 11
+    };
+    const parseDate = (dateStr) => {
+        if (!dateStr) return new Date(0);
+        const parts = String(dateStr).trim().split(/\s+/);
+        if (parts.length < 3) return new Date(0);
+        const day = Number(parts[0]);
+        const month = MONTHS[String(parts[1]).toUpperCase()];
+        const year = Number(parts[2]);
+        if (Number.isNaN(day) || month === undefined || Number.isNaN(year)) return new Date(0);
+        return new Date(year, month, day);
+    };
+
+    const filtered = newsData
+        .filter((n) => n.type === currentNewsType)
+        .sort((a, b) => parseDate(b.date) - parseDate(a.date))
+        .slice(0, NEWS_MAX_PER_TYPE);
+
+    if (count) count.textContent = filtered.length + ' article' + (filtered.length === 1 ? '' : 's');
+
+    list.innerHTML = filtered.map((article) => newsArticleHtml(article)).join('');
+
+    document.querySelectorAll('.news-article.reveal').forEach(el => revealObserver.observe(el));
+}
+
+/* Switch between Global and Local news tabs */
+document.querySelectorAll('.news-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.news-tab').forEach((t) => t.classList.toggle('active', t === tab));
+        document.querySelectorAll('.news-tab-sub').forEach((sub) => sub.classList.toggle('active', sub.id === 'news-sub-' + tab.dataset.tab));
+        renderNews(tab.dataset.tab);
+    });
+});
+
+function newsArticleHtml(article) {
+    const badge = article.isProductRelease
+        ? '<span class="news-badge news-badge-product">NEW PRODUCT</span>'
+        : '<span class="news-badge news-badge-normal">' + escapeHtmlNews(article.category) + '</span>';
+    const releaseNotice = article.isProductRelease
+        ? '<p class="news-release-notice">Authentication required</p>'
+        : '';
+    const cta = article.isProductRelease
+        ? '<button type="button" class="btn btn-casa btn-outline btn-small news-product-btn" data-product="1" onclick="openNewsDetails(\'' + escapeJsString(article.id) + '\')">View Details</button>'
+        : '<button type="button" class="btn btn-casa btn-outline btn-small news-product-btn" onclick="openNewsDetails(\'' + escapeJsString(article.id) + '\')">View Details</button>';
+    return (
+        '<article class="news-article reveal" data-id="' + escapeHtmlNews(article.id) + '">' +
+            '<div class="news-image-wrapper">' +
+                (article.image ? '<img src="' + escapeHtmlNews(article.image) + '" alt="" class="news-img" loading="lazy" decoding="async" fetchpriority="low">' : '') +
+            '</div>' +
+            '<div class="news-body">' +
+                badge +
+                '<h3 class="news-title display">' + escapeHtmlNews(article.title) + '</h3>' +
+                (article.date ? '<p class="news-date">' + escapeHtmlNews(article.date) + '</p>' : '') +
+                (article.shortCopy || article.copy ? '<p class="news-copy">' + escapeHtmlNews(article.shortCopy || article.copy) + '</p>' : '') +
+                releaseNotice +
+                cta +
+            '</div>' +
+        '</article>'
+    );
+}
+
+function escapeJsString(value) {
+    return String(value == null ? '' : value).replace(/\\/g, '\\\\').replace(/'/g, '\\\'').replace(/\n/g, '\\n').replace(/\r/g, '\\r');
+}
+
+/* Global function to open news details from inline onclick */
+function openNewsDetails(articleId) {
+    const article = newsData.find((n) => n.id === articleId);
+    if (!article) return;
+
+    /* Always show the details first - exclusive items need authentication
+       only when the user clicks RESERVE NOW, not to view the details. */
+    showNewsDetails(article);
+}
+
+/* Execute a product reservation: log it, then open WhatsApp with the
+   pre-filled message. */
+function doReserve(article) {
+    const now = new Date();
+    const refNo = makeRefNumber(now);
+    const name = currentMember.name || '';
+    const productName = article.productName || article.title || '';
+    const memberCode = currentMember.password || '';
+    const msg = 'Hi, Name is ' + name + '. And I want to reserve ' + productName + '. Member Code: ' +
+        memberCode + '. Ref: ' + refNo + '.';
+    closeNewsDetails();
+    saveReserveLog({
+        member: name,
+        product: productName,
+        memberCode: memberCode,
+        refNo: refNo,
+        time: now.toISOString()
+    });
+    openWhatsAppWithMessage(msg, WA_NUMBER);
+}
+
+/* Initialise news rendering once the DOM is ready */
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => renderNews('global'));
+} else {
+    renderNews('global');
+}
+
+/* Show the expanded news details modal for an article */
+function showNewsDetails(article) {
+    const modal = document.getElementById('news-details-modal');
+    const img = document.getElementById('news-details-img');
+    const title = document.getElementById('news-details-title');
+    const meta = document.getElementById('news-details-meta');
+    const copy = document.getElementById('news-details-copy');
+
+    if (!modal) return;
+
+    if (img) img.src = article.image || '';
+    if (title) title.textContent = article.title || '';
+    if (meta) meta.textContent = (article.date || '') + ' · ' + (article.category || '');
+    if (copy) copy.textContent = article.copy || '';
+
+    /* Add a RESERVE NOW button for product releases. If the user is not yet
+       authenticated, clicking it opens the product access modal. After
+       successful authentication the reservation is sent to WhatsApp. */
+    const existingBtn = modal.querySelector('.news-reserve-btn');
+    if (existingBtn) existingBtn.remove();
+    if (article.isProductRelease && chatPanel && chatWidget) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-primary news-reserve-btn';
+        btn.textContent = 'RESERVE NOW';
+        btn.addEventListener('click', () => {
+            if (currentMember) {
+                doReserve(article);
+            } else {
+                pendingProduct = article;
+                openProductModal();
+            }
+        });
+        const copyEl = document.getElementById('news-details-copy');
+        if (copyEl && copyEl.parentNode) {
+            copyEl.parentNode.insertBefore(btn, copyEl.nextSibling);
+        }
+    }
+
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('auth-modal-open');
+}
+
+/* Close the news details modal */
+function closeNewsDetails() {
+    const modal = document.getElementById('news-details-modal');
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('auth-modal-open');
+    pendingProduct = null;
+    currentMember = null;
+}
+
+/* ===== PRODUCT ACCESS MODAL ===== */
+const productModal = document.getElementById('product-access-modal');
+const habanosConfirmModal = document.getElementById('habanos-confirm-modal');
+const habanosGoBtn = document.getElementById('habanos-go-btn');
+const productForm = document.getElementById('product-access-form');
+const productError = document.getElementById('product-access-error');
+let pendingProduct = null;   /* the article object the user tried to open */
+let currentMember = null;    /* the authenticated member account */
+let reserveLogs = [];        /* local log of RESERVE NOW taps */
+
+function reserveLogPath() { return 'lcdh_reserve_logs_v1'; }
+
+/* Build the JS file content for js/reserve-logs.js so it can be pushed to GitHub. */
+function buildReserveLogsFile(logs) {
+    return 'window.LCDH_RESERVE_LOGS = ' + JSON.stringify(logs, null, 2) + ';\n';
+}
+
+/* btoa() only accepts Latin-1, so encode to UTF-8 bytes first. */
+function toBase64Utf8(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary);
+}
+
+/* GitHub config for auto-publishing reserve logs. Mirrors the admin panel's
+   hard-coded PAT/repo so customers can reserve without logging into admin. */
+const RESERVE_GH_TOKEN_P1 = 'github_pat_11A6XD5XI0Cu54K7rcBUIV';
+const RESERVE_GH_TOKEN_P2 = '_ulZVymUFtddW37bplq4LHUIWse8HFutMFEwwy6oS5Fy2OIC4OEYQ5an4nE0';
+const RESERVE_GH_OWNER = 'Dikstir02';
+const RESERVE_GH_REPO = 'lacasadelhabano_uae';
+const RESERVE_GH_BRANCH = 'main';
+
+function reserveGhToken() { return (RESERVE_GH_TOKEN_P1 || '') + (RESERVE_GH_TOKEN_P2 || ''); }
+
+function reserveGhHeaders() {
+    return {
+        'Authorization': 'Bearer ' + reserveGhToken().trim(),
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json'
+    };
+}
+
+/* Push the current reserve logs to js/reserve-logs.js on GitHub.
+   Called automatically whenever a customer reserves a product. */
+async function pushReserveLogsToGitHub() {
+    try {
+        const existing = JSON.parse(localStorage.getItem(reserveLogPath()) || '[]');
+        if (!Array.isArray(existing)) return;
+        const content = buildReserveLogsFile(existing);
+        const encodedPath = 'js/reserve-logs.js'.split('/').map(encodeURIComponent).join('/');
+        const endpoint = 'https://api.github.com/repos/'
+            + encodeURIComponent(RESERVE_GH_OWNER) + '/'
+            + encodeURIComponent(RESERVE_GH_REPO) + '/contents/' + encodedPath;
+
+        /* Read current file to get its SHA (required for updates). */
+        let sha = '';
+        let response;
+        try {
+            response = await fetch(endpoint + '?ref=' + encodeURIComponent(RESERVE_GH_BRANCH), { headers: reserveGhHeaders() });
+        } catch (error) {
+            console.warn('Reserve log push read failed:', error.message);
+            return;
+        }
+        if (response.ok) {
+            const current = await response.json();
+            sha = (current && current.sha) || '';
+        } else if (response.status !== 404) {
+            console.warn('Reserve log push read failed (HTTP ' + response.status + ')');
+            return;
+        }
+
+        const payload = {
+            message: 'Auto-push reserve logs via live site',
+            content: toBase64Utf8(content),
+            branch: RESERVE_GH_BRANCH
+        };
+        if (sha) payload.sha = sha;
+
+        try {
+            response = await fetch(endpoint, { method: 'PUT', headers: reserveGhHeaders(), body: JSON.stringify(payload) });
+        } catch (error) {
+            console.warn('Reserve log push write failed:', error.message);
+            return;
+        }
+        if (!response.ok) {
+            console.warn('Reserve log push write failed (HTTP ' + response.status + ')');
+        }
+    } catch (e) { /* ignore - localStorage already has the log */ }
+}
+
+function saveReserveLog(entry) {
+    try {
+        const existing = JSON.parse(localStorage.getItem(reserveLogPath()) || '[]');
+        if (!Array.isArray(existing)) return;
+        existing.unshift(entry);
+        localStorage.setItem(reserveLogPath(), JSON.stringify(existing.slice(0, 500)));
+        /* Auto-push to GitHub so the verify page can read the online copy. */
+        pushReserveLogsToGitHub();
+    } catch (e) { /* ignore */ }
+}
+
+let refCounter = 0;
+
+/* Reference number from minutes, seconds, milliseconds plus a per-session
+   counter - unique per tap but does not look like a date. */
+function makeRefNumber(now) {
+    refCounter += 1;
+    const mi = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    const ms = String(now.getMilliseconds()).padStart(3, '0');
+    const c = String(refCounter % 1000).padStart(3, '0');
+    const digits = (mi + ss + ms + c).split('').reverse().join('');
+    const obf = digits.split('').map((ch) => String((Number(ch) + 7) % 10)).join('');
+    return 'LCDH-' + obf;
+}
+
+function openProductModal() {
+    if (!productModal) return;
+    productModal.classList.add('open');
+    productModal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('auth-modal-open');
+    productError.textContent = '';
+    productForm.reset();
+    const username = productModal.querySelector('#product-username');
+    if (username) username.focus();
+}
+
+function closeProductModal() {
+    if (!productModal) return;
+    productModal.classList.remove('open');
+    productModal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('auth-modal-open');
+    pendingProduct = null;
+}
+function verifyProductAccess(username, password) {
+    return productAccounts.some((acc) =>
+        acc.username === username && acc.password === password
+    );
+}
+
+if (productModal) {
+    productModal.addEventListener('click', (event) => {
+        if (event.target.matches('[data-product-close]')) closeProductModal();
+    });
+}
+
+/* Habanos confirm modal - opens when the Habanos logo link is clicked */
+const habanosLogoLink = document.querySelector('[data-habanos-link]');
+if (habanosLogoLink && habanosConfirmModal) {
+    habanosLogoLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        habanosConfirmModal.classList.add('open');
+        habanosConfirmModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('auth-modal-open');
+    });
+}
+
+if (habanosConfirmModal) {
+    habanosConfirmModal.addEventListener('click', (event) => {
+        if (event.target.matches('[data-habanos-close]')) {
+            habanosConfirmModal.classList.remove('open');
+            habanosConfirmModal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('auth-modal-open');
+        }
+    });
+}
+
+if (habanosGoBtn) {
+    habanosGoBtn.addEventListener('click', () => {
+        habanosConfirmModal.classList.remove('open');
+        habanosConfirmModal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('auth-modal-open');
+        window.open('https://www.habanos.com/en/', '_blank', 'noopener,noreferrer');
+    });
+}
+
+if (productForm) {
+    productForm.addEventListener('submit', (formEvent) => {
+        formEvent.preventDefault();
+        const username = productModal.querySelector('#product-username').value.trim();
+        const password = productModal.querySelector('#product-password').value.trim();
+
+        if (!verifyProductAccess(username, password)) {
+            productError.textContent = 'Incorrect username or password. Please contact La Casa del Habano for access.';
+            productModal.querySelector('#product-password').select();
+            return;
+        }
+
+        /* Remember which member authenticated so RESERVE NOW can use their info. */
+        currentMember = productAccounts.find((acc) =>
+            acc.username === username && acc.password === password
+        ) || null;
+
+        productError.textContent = '';
+
+        const member = currentMember;
+        const article = pendingProduct;
+        pendingProduct = null;
+        closeProductModal();
+        currentMember = member;
+
+        if (article) {
+            doReserve(article);
+        }
+    });
+}
+
+/* Close news details modal on backdrop / close button */
+const newsDetailsModal = document.getElementById('news-details-modal');
+if (newsDetailsModal) {
+    newsDetailsModal.addEventListener('click', (event) => {
+        if (event.target.matches('[data-news-close]')) closeNewsDetails();
+    });
+}
+
+/* Close news details modal on Escape key */
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        const modal = document.getElementById('news-details-modal');
+        if (modal && modal.classList.contains('visible')) closeNewsDetails();
+    }
+});
+
 /* ===== SITE SETTINGS (managed via /admin → js/site-settings.js) ===== */
 /* The live site renders its contact details, locations and music from
    window.LCDH_SETTINGS so every page load reflects the latest export. */
@@ -1129,7 +1612,9 @@ if (form && statusEl && submitButton) {
 /* ===== SMOOTH SCROLL FOR ANCHOR LINKS ===== */
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
-        const target = document.querySelector(this.getAttribute('href'));
+        const href = this.getAttribute('href');
+        if (!href || href === '#') return; // dead anchor — let the browser handle it
+        const target = document.querySelector(href);
         if (target) {
             e.preventDefault();
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });

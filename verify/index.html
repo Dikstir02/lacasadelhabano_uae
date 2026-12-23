@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Reference Code · La Casa del Habano UAE</title>
+    <meta name="theme-color" content="#98012d">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css?v=95">
+    <link rel="stylesheet" href="../admin/admin.css?v=16">
+    <style>
+    .verify-page {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 24px;
+        text-align: center;
+    }
+    .verify-card {
+        max-width: 420px;
+        width: 100%;
+    }
+    .verify-icon {
+        font-size: 72px;
+        line-height: 1;
+        margin: 0 0 16px;
+        display: block;
+    }
+    .icon-ok { color: #2ecc71; }
+    .icon-no { color: #e74c3c; }
+    .verify-form { margin: 0 0 24px; }
+    .verify-result { margin-top: 24px; }
+    .result-title { font-size: 28px; font-weight: 700; margin: 0 0 12px; letter-spacing: .04em; }
+    .result-ok { color: var(--cream); }
+    .result-no { color: #e74c3c; }
+    .result-details { font-size: 14px; color: rgba(255,255,255,0.7); margin: 8px 0 0; line-height: 1.5; }
+    .back-link { margin-top: 24px; }
+    </style>
+</head>
+<body>
+
+    <div class="verify-page">
+        <p class="brand-mark">LCDH</p>
+        <div class="verify-card login-card">
+            <h1 class="login-title">Verify Reference Code</h1>
+            <p class="login-sub">Enter your reference code to confirm your product reserve request.</p>
+
+            <form class="verify-form" id="verify-form">
+                <label class="field-label" for="verify-ref">Reference Code</label>
+                <input type="text" id="verify-ref" placeholder="LCDH-XXXXXX" autocomplete="off" spellcheck="false" required>
+                <button type="submit" class="btn btn-primary btn-block">Verify</button>
+                <p class="login-error" id="verify-error" role="alert"></p>
+            </form>
+
+            <div id="verify-result" class="verify-result hidden">
+                <span id="verify-icon" class="verify-icon"></span>
+                <p id="verify-status" class="result-title"></p>
+                <p id="verify-details" class="result-details"></p>
+            </div>
+        </div>
+
+        <p class="back-link">
+            <a href="../index.html" class="btn btn-ghost btn-small">Back to site</a>
+        </p>
+    </div>
+
+    <script>
+    (function () {
+        const LOGS_KEY = 'lcdh_reserve_logs_v1';
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/[&<>"']/g, (ch) => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;',
+                    '"': '&quot;', "'": '&#39;'
+                }[ch]));
+        }
+
+        /* Parse window.LCDH_RESERVE_LOGS = [...] from a JS file served by the
+           server (localhost or GitHub Pages). Falls back to localStorage. */
+        async function loadLogs() {
+            /* 1) Try fetching from the server (has the published GitHub copy). */
+            try {
+                const resp = await fetch('../js/reserve-logs.js', { cache: 'no-store' });
+                if (resp.ok) {
+                    const text = await resp.text();
+                    const marker = 'window.LCDH_RESERVE_LOGS =';
+                    const idx = text.indexOf(marker);
+                    if (idx !== -1) {
+                        let body = text.slice(idx + marker.length).trim();
+                        const endIdx = body.indexOf('];');
+                        if (endIdx !== -1) {
+                            body = body.slice(0, endIdx + 1);
+                            body = body.replace(/,\s*\]/, ']');
+                            const parsed = JSON.parse(body);
+                            if (Array.isArray(parsed)) return parsed;
+                        }
+                    }
+                }
+            } catch (e) { /* ignore - fall through to localStorage */ }
+
+            /* 2) Fall back to localStorage (same device, admin hasn't published yet). */
+            try {
+                const raw = localStorage.getItem(LOGS_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        const form = document.getElementById('verify-form');
+        const refInput = document.getElementById('verify-ref');
+        const errorEl = document.getElementById('verify-error');
+        const resultEl = document.getElementById('verify-result');
+        const statusEl = document.getElementById('verify-status');
+        const detailsEl = document.getElementById('verify-details');
+        const iconEl = document.getElementById('verify-icon');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorEl.textContent = '';
+            resultEl.classList.add('hidden');
+
+            const input = refInput.value.trim();
+            if (!input) {
+                errorEl.textContent = 'Please enter a reference code.';
+                refInput.focus();
+                return;
+            }
+
+            const logs = await loadLogs();
+            const match = logs.find((entry) =>
+                String(entry.refNo || '').toUpperCase() === input.toUpperCase()
+            );
+
+            if (match) {
+                iconEl.textContent = '\u2713';
+                iconEl.className = 'verify-icon icon-ok';
+                statusEl.textContent = 'VALID REFERENCE';
+                statusEl.className = 'result-title result-ok';
+                detailsEl.textContent =
+                    'Member: ' + escapeHtml(match.member || '—') + ' · ' +
+                    'Product: ' + escapeHtml(match.product || '—') + ' · ' +
+                    'Member Code: ' + escapeHtml(match.memberCode || '—') + ' · ' +
+                    'Time: ' + new Date(match.time).toLocaleString();
+                resultEl.classList.remove('hidden');
+                resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                iconEl.textContent = '\u00d7';
+                iconEl.className = 'verify-icon icon-no';
+                statusEl.textContent = 'INVALID REFERENCE';
+                statusEl.className = 'result-title result-no';
+                detailsEl.textContent = 'Reference code not found. Please check and try again.';
+                resultEl.classList.remove('hidden');
+                refInput.select();
+            }
+        });
+    })();
+    </script>
+</body>
+</html>
