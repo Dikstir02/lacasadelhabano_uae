@@ -4222,7 +4222,7 @@ body.coming-soon-open .whatsapp-chatbot { display: none !important; }
     .news-image-wrapper {
         width: 100%;
         min-width: unset;
-        min-height: 220px;
+        min-height: 300px;
         height: auto;
         align-self: stretch;
     }
@@ -4261,7 +4261,7 @@ body.coming-soon-open .whatsapp-chatbot { display: none !important; }
     .news-image-wrapper {
         width: 100%;
         min-width: unset;
-        min-height: 220px;
+        min-height: 260px;
     }
 
     .news-image-wrapper img {
