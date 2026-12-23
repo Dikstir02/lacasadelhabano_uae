@@ -1219,7 +1219,7 @@ body.experience-modal-open { overflow: hidden; }
 .auth-modal-card {
     position: relative;
     width: 100%;
-    max-width: min(95vw, 1400px);
+    max-width: 1400px;
     height: min(90dvh, 900px);
     max-height: 90dvh;
     box-sizing: border-box;
@@ -3977,6 +3977,9 @@ body.coming-soon-open .whatsapp-chatbot { display: none !important; }
 
 /* News details modal card - scrollable when content is long */
 #news-details-modal .auth-modal-card {
+    width: min(700px, 100%);
+    max-width: 700px;
+    margin: 0 auto;
     overflow-y: auto;
     height: min(92dvh, 900px);
     max-height: 92dvh;
