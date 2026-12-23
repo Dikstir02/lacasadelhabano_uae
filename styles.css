@@ -4160,8 +4160,8 @@ body.coming-soon-open .whatsapp-chatbot { display: none !important; }
     }
 
     .news-tab {
-        padding: 15px 24px;
-        font-size: 18px;
+        padding: 8px 10px;
+        font-size: 12px;
         flex: 1;
         width: auto;
         justify-content: center;
