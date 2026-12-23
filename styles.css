@@ -504,6 +504,7 @@ select:focus-visible {
 
 .mobile-nav a {
     /* Match desktop nav font styling */
+    font-family: inherit;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .13em;
