@@ -3974,7 +3974,9 @@ body.coming-soon-open .whatsapp-chatbot { display: none !important; }
 /* News details modal card - scrollable when content is long */
 #news-details-modal .auth-modal-card {
     overflow-y: auto;
-    padding-bottom: 80px;
+    height: min(92dvh, 900px);
+    max-height: 92dvh;
+    padding-bottom: 24px;
 }
 
 .auth-modal-card .auth-modal-form {
