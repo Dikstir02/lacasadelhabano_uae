@@ -3984,7 +3984,7 @@ body.coming-soon-open .whatsapp-chatbot { display: none !important; }
     position: relative;
     left: auto;
     right: auto;
-    width: min(700px, calc(100vw - 24px));
+    width: 100%;
     max-width: 700px;
     min-width: 0;
     margin: 0 auto;
