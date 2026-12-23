@@ -1,5 +1,12 @@
 window.LCDH_RESERVE_LOGS = [
   {
+    "member": "Eliza",
+    "product": "Elie Bleu - Fire Goat Collection",
+    "memberCode": "eli2026",
+    "refNo": "LCDH-8778249038",
+    "time": "2026-12-23T10:16:32.751Z"
+  },
+  {
     "member": "member",
     "product": "Elie Bleu - Fire Goat Collection",
     "memberCode": "mem",
