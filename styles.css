@@ -1187,6 +1187,7 @@ body.experience-modal-open { overflow: hidden; }
     padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
              max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     opacity: 0;
     visibility: hidden;
